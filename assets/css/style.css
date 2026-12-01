@@ -1,0 +1,310 @@
+/**
+ * KasKu — Layout Dasar Dashboard
+ * Day 15 (1 Desember 2026)
+ *
+ * Fondasi tampilan dashboard KasKu: variabel warna & jarak,
+ * tipografi dasar, rangka halaman (header, main, footer),
+ * susunan bagian ringkasan dan daftar transaksi.
+ *
+ * Selektor mengikuti struktur nyata halaman utama
+ * (index.html: header, main, section#ringkasan,
+ * section#daftar-transaksi, footer) dan kelas hasil render
+ * daftar transaksi (assets/js/transaksi.js Day 9:
+ * .daftar-transaksi, .kelompok-tanggal, .transaksi-item).
+ * Warna jumlah memakai kelas .transaksi-item--pemasukan /
+ * .transaksi-item--pengeluaran dari render tersebut.
+ *
+ * Batasan hari ini (dilanjutkan hari berikutnya):
+ * - Day 16: detail kartu ringkasan saldo (aksen & status).
+ * - Day 17: perapian baris/tabel transaksi.
+ * - Day 20: penyesuaian responsive layar HP.
+ * - Day 21: dark mode.
+ * Karena itu berkas ini hanya menetapkan rangka dan warna
+ * dasar tema terang; tidak ada media query layar kecil dan
+ * tidak ada varian gelap di sini.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Variabel                                                            */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* Warna dasar tema terang */
+  --warna-latar: #f6f7f9;
+  --warna-permukaan: #ffffff;
+  --warna-teks: #1f2937;
+  --warna-teks-redup: #6b7280;
+  --warna-garis: #e5e7eb;
+
+  /* Warna aksen & arus uang */
+  --warna-utama: #0f766e;
+  --warna-pemasukan: #15803d;
+  --warna-pengeluaran: #dc2626;
+
+  /* Tipografi: font sistem, tanpa unduhan eksternal */
+  --font-utama: system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Skala jarak */
+  --jarak-xs: 0.25rem;
+  --jarak-sm: 0.5rem;
+  --jarak-md: 1rem;
+  --jarak-lg: 1.5rem;
+  --jarak-xl: 2rem;
+
+  /* Rangka halaman */
+  --lebar-maksimal: 960px;
+  --radius: 12px;
+  --bayangan: 0 1px 3px rgb(31 41 55 / 0.08);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dasar                                                               */
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--warna-latar);
+  color: var(--warna-teks);
+  font-family: var(--font-utama);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Rangka halaman: header, main, footer                                */
+/* ------------------------------------------------------------------ */
+
+header,
+main,
+footer {
+  width: 100%;
+  max-width: var(--lebar-maksimal);
+  margin-inline: auto;
+  padding-inline: var(--jarak-md);
+}
+
+header {
+  padding-top: var(--jarak-xl);
+  padding-bottom: var(--jarak-lg);
+}
+
+header h1 {
+  margin-bottom: var(--jarak-xs);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--warna-utama);
+}
+
+header p {
+  margin-bottom: 0;
+  color: var(--warna-teks-redup);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-lg);
+  padding-bottom: var(--jarak-xl);
+}
+
+main > section {
+  background-color: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+  box-shadow: var(--bayangan);
+  padding: var(--jarak-lg);
+}
+
+main > section > h2 {
+  margin-bottom: var(--jarak-md);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+footer {
+  padding-bottom: var(--jarak-xl);
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+footer p {
+  margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ringkasan: susunan tiga kartu                                       */
+/*                                                                     */
+/* Hari ini hanya susunannya (grid tiga kolom). Aksen warna dan      */
+/* status saldo pada kartu dirinci pada Day 16 memakai model         */
+/* kartu dari assets/js/saldo.js (Day 14).                            */
+/* ------------------------------------------------------------------ */
+
+#ringkasan > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--jarak-md);
+}
+
+#ringkasan article {
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+  padding: var(--jarak-md);
+}
+
+#ringkasan article h3 {
+  margin-bottom: var(--jarak-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--warna-teks-redup);
+}
+
+#ringkasan article p {
+  margin-bottom: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#total-pemasukan {
+  color: var(--warna-pemasukan);
+}
+
+#total-pengeluaran {
+  color: var(--warna-pengeluaran);
+}
+
+#saldo {
+  color: var(--warna-utama);
+}
+
+/* ------------------------------------------------------------------ */
+/* Daftar transaksi: rangka daftar                                     */
+/*                                                                     */
+/* Struktur dari renderDaftarTransaksi() (transaksi.js Day 9):       */
+/* .daftar-transaksi > .kelompok-tanggal > ul > .transaksi-item.     */
+/* Perapian baris (jarak, garis pemisah, tombol) dirinci Day 17;      */
+/* di sini hanya susunan flex dasar agar isi baris terbaca.           */
+/* ------------------------------------------------------------------ */
+
+#daftar-transaksi > p {
+  color: var(--warna-teks-redup);
+}
+
+.daftar-transaksi--kosong {
+  color: var(--warna-teks-redup);
+  text-align: center;
+  padding-block: var(--jarak-lg);
+}
+
+.daftar-transaksi--kosong p {
+  margin-bottom: 0;
+}
+
+.kelompok-tanggal + .kelompok-tanggal {
+  margin-top: var(--jarak-lg);
+}
+
+.kelompok-tanggal__judul {
+  margin-bottom: var(--jarak-sm);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.kelompok-tanggal__tanggal {
+  font-weight: 400;
+  color: var(--warna-teks-redup);
+}
+
+.transaksi-item {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-md);
+  padding-block: var(--jarak-sm);
+}
+
+.transaksi-item__ikon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+.transaksi-item__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.transaksi-item__deskripsi {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.transaksi-item__meta,
+.transaksi-item__catatan {
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+}
+
+.transaksi-item__catatan {
+  margin-bottom: 0;
+}
+
+.transaksi-item__jumlah {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.transaksi-item--pemasukan .transaksi-item__jumlah {
+  color: var(--warna-pemasukan);
+}
+
+.transaksi-item--pengeluaran .transaksi-item__jumlah {
+  color: var(--warna-pengeluaran);
+}
+
+.transaksi-item__hapus {
+  flex: none;
+  background: none;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+  color: var(--warna-pengeluaran);
+  padding: var(--jarak-xs) var(--jarak-sm);
+}
