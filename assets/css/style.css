@@ -1,10 +1,13 @@
 /**
- * KasKu — Layout Dasar Dashboard
- * Day 15 (1 Desember 2026)
+ * KasKu — Layout Dasar Dashboard & Kartu Ringkasan Saldo
+ * Day 15 (1 Desember 2026) — layout dasar dashboard
+ * Day 16 (2 Desember 2026) — kartu ringkasan saldo
  *
  * Fondasi tampilan dashboard KasKu: variabel warna & jarak,
  * tipografi dasar, rangka halaman (header, main, footer),
- * susunan bagian ringkasan dan daftar transaksi.
+ * susunan bagian ringkasan dan daftar transaksi, serta detail
+ * kartu ringkasan saldo (aksen per arus uang, status saldo,
+ * keterangan jumlah transaksi, dan indikator porsi pengeluaran).
  *
  * Selektor mengikuti struktur nyata halaman utama
  * (index.html: header, main, section#ringkasan,
@@ -14,8 +17,18 @@
  * Warna jumlah memakai kelas .transaksi-item--pemasukan /
  * .transaksi-item--pengeluaran dari render tersebut.
  *
+ * Kartu ringkasan (Day 16) mengikuti model kartu dari
+ * assets/js/saldo.js (Day 14): modelKartuSaldo() memberi
+ * teks pemasukan/pengeluaran/saldo, jumlah_transaksi per
+ * arah, persentase_pengeluaran, dan status saldo
+ * ('surplus' | 'defisit' | 'seimbang') beserta labelnya.
+ * Aksen kartu bekerja pada markup yang sudah ada lewat
+ * :has() terhadap #total-pemasukan, #total-pengeluaran,
+ * dan #saldo; kelas .kartu-ringkasan--* disediakan sebagai
+ * padanan eksplisit bila render kartu kelak menambahkan
+ * kelas pada <article>.
+ *
  * Batasan hari ini (dilanjutkan hari berikutnya):
- * - Day 16: detail kartu ringkasan saldo (aksen & status).
  * - Day 17: perapian baris/tabel transaksi.
  * - Day 20: penyesuaian responsive layar HP.
  * - Day 21: dark mode.
@@ -41,6 +54,13 @@
   --warna-pemasukan: #15803d;
   --warna-pengeluaran: #dc2626;
 
+  /* Latar lembut kartu ringkasan (Day 16) */
+  --warna-pemasukan-latar: #f0fdf4;
+  --warna-pengeluaran-latar: #fef2f2;
+  --warna-saldo-latar: #f0fdfa;
+  --warna-seimbang: #4b5563;
+  --warna-seimbang-latar: #f3f4f6;
+
   /* Tipografi: font sistem, tanpa unduhan eksternal */
   --font-utama: system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -56,6 +76,12 @@
   --lebar-maksimal: 960px;
   --radius: 12px;
   --bayangan: 0 1px 3px rgb(31 41 55 / 0.08);
+
+  /* Kartu ringkasan (Day 16) */
+  --radius-kartu: var(--radius);
+  --bayangan-kartu: 0 1px 2px rgb(31 41 55 / 0.06);
+  --bayangan-kartu-angkat: 0 4px 12px rgb(31 41 55 / 0.10);
+  --tebal-aksen-kartu: 4px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -163,11 +189,27 @@ footer p {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ringkasan: susunan tiga kartu                                       */
+/* Ringkasan: kartu ringkasan saldo (Day 16)                           */
 /*                                                                     */
-/* Hari ini hanya susunannya (grid tiga kolom). Aksen warna dan      */
-/* status saldo pada kartu dirinci pada Day 16 memakai model         */
-/* kartu dari assets/js/saldo.js (Day 14).                            */
+/* Susunan tiga kartu dari Day 15 dipertahankan. Hari ini kartu      */
+/* dirinci: aksen atas & latar lembut per arus uang, angka dengan    */
+/* digit tabular, keterangan jumlah transaksi, lencana status saldo, */
+/* dan indikator porsi pengeluaran terhadap pemasukan.               */
+/*                                                                     */
+/* Isi kartu berasal dari modelKartuSaldo() (saldo.js Day 14):       */
+/* - pemasukan.teks / pengeluaran.teks / saldo.teks -> <p> nominal   */
+/* - pemasukan.jumlah_transaksi / pengeluaran.jumlah_transaksi       */
+/*   -> .kartu-ringkasan__keterangan ("5 transaksi")                  */
+/* - saldo.label_status -> teks .status-saldo ("Surplus", dst.)      */
+/* - saldo.status -> kelas .status-saldo--surplus / --defisit /      */
+/*   --seimbang, dan/atau .saldo--* pada #saldo                      */
+/* - persentase_pengeluaran -> teks keterangan dan lebar indikator   */
+/*   lewat custom property --persentase-pengeluaran (0% bila null,   */
+/*   yaitu saat belum ada pemasukan)                                 */
+/*                                                                     */
+/* Status tidak disampaikan lewat warna saja: lencana selalu         */
+/* memuat label teksnya, dan saldo negatif sudah bertanda minus      */
+/* dari formatSaldo().                                               */
 /* ------------------------------------------------------------------ */
 
 #ringkasan > div {
@@ -178,14 +220,42 @@ footer p {
 
 #ringkasan article {
   border: 1px solid var(--warna-garis);
-  border-radius: var(--radius);
+  border-top: var(--tebal-aksen-kartu) solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-kartu);
   padding: var(--jarak-md);
+  background-color: var(--warna-permukaan);
+}
+
+#ringkasan article:hover {
+  box-shadow: var(--bayangan-kartu-angkat);
+}
+
+/* Aksen per kartu pada markup yang sudah ada (index.html). */
+#ringkasan article:has(> #total-pemasukan),
+#ringkasan article.kartu-ringkasan--pemasukan {
+  border-top-color: var(--warna-pemasukan);
+  background-color: var(--warna-pemasukan-latar);
+}
+
+#ringkasan article:has(> #total-pengeluaran),
+#ringkasan article.kartu-ringkasan--pengeluaran {
+  border-top-color: var(--warna-pengeluaran);
+  background-color: var(--warna-pengeluaran-latar);
+}
+
+#ringkasan article:has(> #saldo),
+#ringkasan article.kartu-ringkasan--saldo {
+  border-top-color: var(--warna-utama);
+  background-color: var(--warna-saldo-latar);
 }
 
 #ringkasan article h3 {
   margin-bottom: var(--jarak-sm);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--warna-teks-redup);
 }
 
@@ -194,6 +264,7 @@ footer p {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -207,6 +278,104 @@ footer p {
 
 #saldo {
   color: var(--warna-utama);
+}
+
+/*
+ * Warna saldo mengikuti statusSaldo() (saldo.js): kelas
+ * .saldo--surplus / --defisit / --seimbang ditambahkan pada
+ * #saldo (atau pada kartunya) oleh kode yang mengisi kartu.
+ * Tanpa kelas, saldo memakai warna utama seperti Day 15.
+ */
+#saldo.saldo--surplus,
+#ringkasan article.kartu-saldo--surplus #saldo {
+  color: var(--warna-pemasukan);
+}
+
+#saldo.saldo--defisit,
+#ringkasan article.kartu-saldo--defisit #saldo {
+  color: var(--warna-pengeluaran);
+}
+
+#saldo.saldo--seimbang,
+#ringkasan article.kartu-saldo--seimbang #saldo {
+  color: var(--warna-seimbang);
+}
+
+#ringkasan article.kartu-saldo--defisit {
+  border-top-color: var(--warna-pengeluaran);
+  background-color: var(--warna-pengeluaran-latar);
+}
+
+#ringkasan article.kartu-saldo--seimbang {
+  border-top-color: var(--warna-seimbang);
+  background-color: var(--warna-seimbang-latar);
+}
+
+/* Keterangan di bawah nominal: jumlah transaksi / persentase. */
+.kartu-ringkasan__keterangan {
+  margin-top: var(--jarak-sm);
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  color: var(--warna-teks-redup);
+}
+
+.kartu-ringkasan__keterangan strong {
+  color: var(--warna-teks);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lencana status saldo: teks label_status dari modelKartuSaldo(). */
+.status-saldo {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--jarak-sm);
+  padding: var(--jarak-xs) var(--jarak-sm);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  background-color: var(--warna-saldo-latar);
+  color: var(--warna-utama);
+}
+
+.status-saldo--surplus {
+  background-color: var(--warna-pemasukan-latar);
+  color: var(--warna-pemasukan);
+}
+
+.status-saldo--defisit {
+  background-color: var(--warna-pengeluaran-latar);
+  color: var(--warna-pengeluaran);
+}
+
+.status-saldo--seimbang {
+  background-color: var(--warna-seimbang-latar);
+  color: var(--warna-seimbang);
+}
+
+/*
+ * Indikator porsi pengeluaran terhadap pemasukan
+ * (persentase_pengeluaran). Lebar isi diatur pemakai lewat
+ * style="--persentase-pengeluaran: 13.7%"; nilai di atas
+ * 100% (defisit) dipotong di ujung rel oleh max-width.
+ * Ini indikator ringkas di kartu saldo, bukan grafik
+ * per kategori (Day 19).
+ */
+.indikator-pengeluaran {
+  margin-top: var(--jarak-sm);
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--warna-garis);
+  overflow: hidden;
+}
+
+.indikator-pengeluaran__isi {
+  height: 100%;
+  width: var(--persentase-pengeluaran, 0%);
+  max-width: 100%;
+  border-radius: inherit;
+  background-color: var(--warna-pengeluaran);
 }
 
 /* ------------------------------------------------------------------ */
