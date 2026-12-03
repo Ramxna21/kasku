@@ -1,13 +1,18 @@
 /**
- * KasKu — Layout Dasar Dashboard & Kartu Ringkasan Saldo
+ * KasKu — Layout Dasar Dashboard, Kartu Ringkasan Saldo &
+ * Tabel Transaksi
  * Day 15 (1 Desember 2026) — layout dasar dashboard
  * Day 16 (2 Desember 2026) — kartu ringkasan saldo
+ * Day 17 (3 Desember 2026) — tabel transaksi yang rapi
  *
  * Fondasi tampilan dashboard KasKu: variabel warna & jarak,
  * tipografi dasar, rangka halaman (header, main, footer),
- * susunan bagian ringkasan dan daftar transaksi, serta detail
+ * susunan bagian ringkasan dan daftar transaksi, detail
  * kartu ringkasan saldo (aksen per arus uang, status saldo,
- * keterangan jumlah transaksi, dan indikator porsi pengeluaran).
+ * keterangan jumlah transaksi, dan indikator porsi pengeluaran),
+ * serta perapian daftar transaksi menjadi tabel yang terbaca
+ * per baris (kolom sejajar, garis pemisah, baris selang-seling,
+ * dan jumlah rata kanan dengan digit tabular).
  *
  * Selektor mengikuti struktur nyata halaman utama
  * (index.html: header, main, section#ringkasan,
@@ -29,7 +34,6 @@
  * kelas pada <article>.
  *
  * Batasan hari ini (dilanjutkan hari berikutnya):
- * - Day 17: perapian baris/tabel transaksi.
  * - Day 20: penyesuaian responsive layar HP.
  * - Day 21: dark mode.
  * Karena itu berkas ini hanya menetapkan rangka dan warna
@@ -82,6 +86,13 @@
   --bayangan-kartu: 0 1px 2px rgb(31 41 55 / 0.06);
   --bayangan-kartu-angkat: 0 4px 12px rgb(31 41 55 / 0.10);
   --tebal-aksen-kartu: 4px;
+
+  /* Tabel transaksi (Day 17) */
+  --warna-baris-alt: #f9fafb;
+  --warna-baris-hover: #f0fdfa;
+  --radius-tabel: var(--radius);
+  --padding-baris-y: 0.75rem;
+  --padding-baris-x: 1rem;
 }
 
 /* ------------------------------------------------------------------ */
@@ -379,69 +390,131 @@ footer p {
 }
 
 /* ------------------------------------------------------------------ */
-/* Daftar transaksi: rangka daftar                                     */
+/* Daftar transaksi: tabel transaksi yang rapi (Day 17)                */
 /*                                                                     */
 /* Struktur dari renderDaftarTransaksi() (transaksi.js Day 9):       */
-/* .daftar-transaksi > .kelompok-tanggal > ul > .transaksi-item.     */
-/* Perapian baris (jarak, garis pemisah, tombol) dirinci Day 17;      */
-/* di sini hanya susunan flex dasar agar isi baris terbaca.           */
+/* .daftar-transaksi > .kelompok-tanggal > ul > .transaksi-item,     */
+/* dengan satu baris berisi ikon kategori, info (deskripsi, meta,    */
+/* catatan), jumlah bertanda (+/- dari formatRupiahDenganTanda),     */
+/* dan tombol Hapus (data-hapus-id, Day 11).                         */
+/*                                                                     */
+/* Hari ini daftar itu dirapikan menyerupai tabel: kelompok          */
+/* tanggal menjadi baris kepala kelompok, setiap transaksi menjadi   */
+/* baris dengan kolom sejajar (ikon | info | jumlah | aksi), garis   */
+/* pemisah antarbaris, latar selang-seling, dan jumlah rata kanan    */
+/* dengan digit tabular supaya nominal mudah dibandingkan. Warna     */
+/* jumlah mengikuti .transaksi-item--pemasukan / --pengeluaran,      */
+/* tetapi tanda +/- pada teks jumlah tetap penanda utamanya, jadi    */
+/* arah uang tidak disampaikan lewat warna saja.                     */
+/*                                                                     */
+/* Selain daftar <ul> di atas, kelas .tabel-transaksi disediakan     */
+/* untuk markup <table> semantik bila daftar kelak dirender sebagai  */
+/* tabel sungguhan; gaya kolom dan barisnya sengaja disamakan        */
+/* dengan daftar agar tampilannya tidak berubah.                     */
+/*                                                                     */
+/* Penyesuaian layar HP (kolom menyempit / aksi pindah baris)        */
+/* adalah pekerjaan Day 20; di sini belum ada media query.           */
 /* ------------------------------------------------------------------ */
 
 #daftar-transaksi > p {
   color: var(--warna-teks-redup);
 }
 
+.daftar-transaksi {
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-tabel);
+  background-color: var(--warna-permukaan);
+  overflow: hidden;
+}
+
 .daftar-transaksi--kosong {
+  border-style: dashed;
+  background-color: var(--warna-baris-alt);
   color: var(--warna-teks-redup);
   text-align: center;
-  padding-block: var(--jarak-lg);
+  padding: var(--jarak-lg) var(--jarak-md);
 }
 
 .daftar-transaksi--kosong p {
   margin-bottom: 0;
 }
 
-.kelompok-tanggal + .kelompok-tanggal {
-  margin-top: var(--jarak-lg);
-}
-
+/* Kepala kelompok tanggal: baris pemisah antarhari. */
 .kelompok-tanggal__judul {
-  margin-bottom: var(--jarak-sm);
-  font-size: 1rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--jarak-md);
+  margin-bottom: 0;
+  padding: var(--jarak-sm) var(--padding-baris-x);
+  background-color: var(--warna-baris-alt);
+  border-bottom: 1px solid var(--warna-garis);
+  font-size: 0.875rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
 .kelompok-tanggal__tanggal {
+  flex: none;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--warna-teks-redup);
+  font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Baris transaksi sebagai baris tabel: empat kolom tetap
+ * (ikon, info, jumlah, aksi) supaya jumlah dan tombol Hapus
+ * selalu sejajar dari baris ke baris.
+ */
 .transaksi-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) minmax(7.5rem, auto) auto;
   align-items: center;
-  gap: var(--jarak-md);
-  padding-block: var(--jarak-sm);
+  column-gap: var(--jarak-md);
+  padding: var(--padding-baris-y) var(--padding-baris-x);
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.kelompok-tanggal__daftar .transaksi-item:last-child {
+  border-bottom: none;
+}
+
+.transaksi-item:nth-child(even) {
+  background-color: var(--warna-baris-alt);
+}
+
+.transaksi-item:hover {
+  background-color: var(--warna-baris-hover);
+}
+
+/* Baris yang sedang difokuskan (mis. tombol Hapus) ditandai. */
+.transaksi-item:focus-within {
+  background-color: var(--warna-baris-hover);
+  box-shadow: inset 3px 0 0 var(--warna-utama);
 }
 
 .transaksi-item__ikon {
-  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
+  font-size: 1.125rem;
+  line-height: 1;
 }
 
 .transaksi-item__info {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  row-gap: 0.125rem;
 }
 
 .transaksi-item__deskripsi {
   font-weight: 600;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -449,16 +522,20 @@ footer p {
 .transaksi-item__catatan {
   color: var(--warna-teks-redup);
   font-size: 0.875rem;
+  line-height: 1.4;
 }
 
 .transaksi-item__catatan {
   margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
 
 .transaksi-item__jumlah {
-  flex: none;
   font-weight: 700;
+  line-height: 1.35;
+  text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .transaksi-item--pemasukan .transaksi-item__jumlah {
@@ -470,10 +547,106 @@ footer p {
 }
 
 .transaksi-item__hapus {
-  flex: none;
+  min-height: 2.25rem;
   background: none;
   border: 1px solid var(--warna-garis);
-  border-radius: var(--radius);
+  border-radius: 8px;
   color: var(--warna-pengeluaran);
+  font-size: 0.8125rem;
+  font-weight: 600;
   padding: var(--jarak-xs) var(--jarak-sm);
+  white-space: nowrap;
+}
+
+.transaksi-item__hapus:hover {
+  background-color: var(--warna-pengeluaran-latar);
+  border-color: var(--warna-pengeluaran);
+}
+
+.transaksi-item__hapus:active {
+  background-color: #fee2e2;
+}
+
+.transaksi-item__hapus:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabel semantik (padanan <table> untuk daftar di atas)               */
+/*                                                                     */
+/* Bungkus tabel dengan .tabel-transaksi__bungkus supaya tabel yang  */
+/* lebih lebar dari kartunya bisa digeser mendatar; kepala kolom     */
+/* menempel di atas saat isi tabel digulir.                          */
+/* ------------------------------------------------------------------ */
+
+.tabel-transaksi__bungkus {
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-tabel);
+  background-color: var(--warna-permukaan);
+  overflow-x: auto;
+}
+
+.tabel-transaksi {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabel-transaksi caption {
+  padding: var(--jarak-sm) var(--padding-baris-x);
+  text-align: left;
+  font-weight: 700;
+}
+
+.tabel-transaksi th,
+.tabel-transaksi td {
+  padding: var(--padding-baris-y) var(--padding-baris-x);
+  border-bottom: 1px solid var(--warna-garis);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabel-transaksi thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--warna-baris-alt);
+  color: var(--warna-teks-redup);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabel-transaksi tbody tr:nth-child(even) {
+  background-color: var(--warna-baris-alt);
+}
+
+.tabel-transaksi tbody tr:hover {
+  background-color: var(--warna-baris-hover);
+}
+
+.tabel-transaksi tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabel-transaksi .kolom-jumlah {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.tabel-transaksi .baris--pemasukan .kolom-jumlah {
+  color: var(--warna-pemasukan);
+}
+
+.tabel-transaksi .baris--pengeluaran .kolom-jumlah {
+  color: var(--warna-pengeluaran);
+}
+
+.tabel-transaksi tfoot td {
+  border-top: 2px solid var(--warna-garis);
+  border-bottom: none;
+  font-weight: 700;
 }
