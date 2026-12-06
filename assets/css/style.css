@@ -4,6 +4,7 @@
  * Day 15 (1 Desember 2026) — layout dasar dashboard
  * Day 16 (2 Desember 2026) — kartu ringkasan saldo
  * Day 17 (3 Desember 2026) — tabel transaksi yang rapi
+ * Day 20 (6 Desember 2026) — responsive untuk layar HP
  *
  * Fondasi tampilan dashboard KasKu: variabel warna & jarak,
  * tipografi dasar, rangka halaman (header, main, footer),
@@ -34,12 +35,11 @@
  * kelas pada <article>.
  *
  * Batasan hari ini (dilanjutkan hari berikutnya):
- * - Day 20: penyesuaian responsive layar HP.
- * - Day 21: dark mode.
- * Karena itu berkas ini hanya menetapkan rangka dan warna
- * dasar tema terang; tidak ada media query layar kecil dan
- * tidak ada varian gelap di sini.
- */
+  * - Day 21: dark mode.
+ * Karena itu berkas ini hanya menetapkan tema terang;
+ * penyesuaian layar kecil ada di bagian Day 20 di bawah,
+ * tetapi belum ada varian gelap di sini.
+*/
 
 /* ------------------------------------------------------------------ */
 /* Variabel                                                            */
@@ -93,6 +93,10 @@
   --radius-tabel: var(--radius);
   --padding-baris-y: 0.75rem;
   --padding-baris-x: 1rem;
+
+  /* Responsive & sentuh (Day 20) */
+  --target-sentuh: 2.75rem;
+  --lebar-min-tabel: 34rem;
 }
 
 /* ------------------------------------------------------------------ */
@@ -649,4 +653,461 @@ footer p {
   border-top: 2px solid var(--warna-garis);
   border-bottom: none;
   font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ */
+/* Form transaksi & grafik pengeluaran: gaya dasar (Day 20)            */
+/*                                                                     */
+/* Kelas form-transaksi__* (form.js, Day 18) dan                       */
+/* grafik-pengeluaran__* (chart.js, Day 19) selama ini hanya           */
+/* disiapkan di render tanpa gaya visual. Bagian ini memberi gaya      */
+/* dasarnya supaya penyesuaian layar HP di bawah punya susunan         */
+/* yang jelas untuk diubah: form satu kolom dengan kontrol penuh,      */
+/* dan grafik batang mendatar label | rel | nilai. Lebar serta         */
+/* warna batang tetap ditulis inline oleh chart.js, jadi gaya di       */
+/* sini tidak menimpanya.                                              */
+/* ------------------------------------------------------------------ */
+
+.form-transaksi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-md);
+}
+
+.form-transaksi fieldset.form-transaksi__field {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.form-transaksi__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-xs);
+}
+
+.form-transaksi__label {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.form-transaksi__petunjuk {
+  margin-bottom: 0;
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.form-transaksi__kontrol {
+  width: 100%;
+  min-height: var(--target-sentuh);
+  padding: var(--jarak-sm) var(--jarak-md);
+  border: 1px solid var(--warna-garis);
+  border-radius: 8px;
+  background-color: var(--warna-permukaan);
+  color: var(--warna-teks);
+  font: inherit;
+}
+
+textarea.form-transaksi__kontrol {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.form-transaksi__kontrol:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+  border-color: var(--warna-utama);
+}
+
+.form-transaksi__field--error .form-transaksi__kontrol {
+  border-color: var(--warna-pengeluaran);
+}
+
+.form-transaksi__error {
+  margin-bottom: 0;
+  color: var(--warna-pengeluaran);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.form-transaksi__ringkasan-error {
+  border: 1px solid var(--warna-pengeluaran);
+  border-radius: 8px;
+  background-color: var(--warna-pengeluaran-latar);
+  color: var(--warna-pengeluaran);
+  padding: var(--jarak-sm) var(--jarak-md);
+  font-size: 0.875rem;
+}
+
+.form-transaksi__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-sm);
+  min-height: var(--target-sentuh);
+  margin-right: var(--jarak-md);
+}
+
+.form-transaksi__aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--jarak-sm);
+}
+
+.form-transaksi__simpan,
+.form-transaksi__batal {
+  min-height: var(--target-sentuh);
+  padding: var(--jarak-sm) var(--jarak-md);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.form-transaksi__simpan {
+  border: 1px solid var(--warna-utama);
+  background-color: var(--warna-utama);
+  color: #ffffff;
+}
+
+.form-transaksi__batal {
+  border: 1px solid var(--warna-garis);
+  background-color: var(--warna-permukaan);
+  color: var(--warna-teks);
+}
+
+.grafik-pengeluaran {
+  margin: 0;
+}
+
+.grafik-pengeluaran__judul {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--jarak-md);
+  margin-bottom: var(--jarak-md);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.grafik-pengeluaran__total {
+  flex: none;
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafik-pengeluaran__daftar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-sm);
+}
+
+.grafik-pengeluaran__baris {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) minmax(8rem, auto);
+  align-items: center;
+  column-gap: var(--jarak-md);
+}
+
+.grafik-pengeluaran__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.grafik-pengeluaran__gabungan {
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+}
+
+.grafik-pengeluaran__rel {
+  display: block;
+  height: 1rem;
+  border-radius: 999px;
+  background-color: var(--warna-garis);
+  overflow: hidden;
+}
+
+.grafik-pengeluaran__batang {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.grafik-pengeluaran__nilai {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafik-pengeluaran__persen {
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.grafik-pengeluaran--kosong {
+  border: 1px dashed var(--warna-garis);
+  border-radius: var(--radius);
+  background-color: var(--warna-baris-alt);
+  padding: var(--jarak-lg) var(--jarak-md);
+  text-align: center;
+}
+
+.grafik-pengeluaran__pesan-kosong {
+  margin-bottom: 0;
+  color: var(--warna-teks-redup);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive untuk layar HP (Day 20)                                  */
+/*                                                                     */
+/* index.html sudah memasang viewport width=device-width, jadi       */
+/* media query di bawah bekerja pada lebar layar sungguhan. Dua      */
+/* titik putus dipakai: 48rem (tablet kecil / HP besar, kartu        */
+/* ringkasan menjadi dua kolom dengan saldo melebar penuh) dan       */
+/* 30rem (HP, semua susunan menjadi satu kolom). Prinsipnya:         */
+/* tidak ada informasi yang disembunyikan — kolom menyempit,         */
+/* tombol aksi pindah ke baris sendiri, dan tabel semantik digeser   */
+/* mendatar di dalam bungkusnya, bukan dipaksa muat. Target sentuh   */
+/* dijaga minimal 2.75rem dan ukuran font kontrol form tetap 1rem    */
+/* supaya peramban HP tidak memperbesar halaman saat field disentuh. */
+/* ------------------------------------------------------------------ */
+
+img,
+canvas {
+  max-width: 100%;
+}
+
+canvas {
+  height: auto;
+}
+
+main > section {
+  min-width: 0;
+}
+
+.tabel-transaksi__bungkus {
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabel-transaksi {
+  min-width: var(--lebar-min-tabel);
+}
+
+@media (max-width: 48rem) {
+  header,
+  main,
+  footer {
+    padding-inline: var(--jarak-sm);
+  }
+
+  header {
+    padding-top: var(--jarak-lg);
+    padding-bottom: var(--jarak-md);
+  }
+
+  header h1 {
+    font-size: 1.625rem;
+  }
+
+  main {
+    gap: var(--jarak-md);
+    padding-bottom: var(--jarak-lg);
+  }
+
+  main > section {
+    padding: var(--jarak-md);
+  }
+
+  /* Kartu ringkasan: dua kolom, kartu saldo melebar penuh. */
+  #ringkasan > div {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--jarak-sm);
+  }
+
+  #ringkasan article:has(> #saldo),
+  #ringkasan article.kartu-ringkasan--saldo {
+    grid-column: 1 / -1;
+  }
+
+  #ringkasan article p {
+    font-size: 1.25rem;
+  }
+
+  /*
+   * Baris transaksi: jumlah tetap sejajar di kanan pada baris
+   * pertama, tombol Hapus pindah ke baris kedua supaya target
+   * sentuhnya tidak berdesakan dengan jumlah.
+   */
+  .transaksi-item {
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      \"ikon info jumlah\"
+      \"ikon info aksi\";
+    column-gap: var(--jarak-sm);
+    row-gap: var(--jarak-xs);
+    padding: var(--padding-baris-y) var(--jarak-md);
+  }
+
+  .transaksi-item__ikon {
+    grid-area: ikon;
+    align-self: start;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+  }
+
+  .transaksi-item__info {
+    grid-area: info;
+  }
+
+  .transaksi-item__jumlah {
+    grid-area: jumlah;
+    align-self: start;
+  }
+
+  .transaksi-item__hapus {
+    grid-area: aksi;
+    justify-self: end;
+    min-height: var(--target-sentuh);
+    padding-inline: var(--jarak-md);
+  }
+
+  .kelompok-tanggal__judul {
+    flex-wrap: wrap;
+    row-gap: var(--jarak-xs);
+    padding-inline: var(--jarak-md);
+  }
+
+  /* Grafik: label dan nilai di baris atas, batang penuh di bawah. */
+  .grafik-pengeluaran__baris {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      \"label nilai\"
+      \"rel rel\";
+    row-gap: var(--jarak-xs);
+  }
+
+  .grafik-pengeluaran__label {
+    grid-area: label;
+  }
+
+  .grafik-pengeluaran__nilai {
+    grid-area: nilai;
+  }
+
+  .grafik-pengeluaran__rel {
+    grid-area: rel;
+  }
+
+  .grafik-pengeluaran__judul {
+    flex-wrap: wrap;
+    row-gap: var(--jarak-xs);
+  }
+
+  /* Form: tombol aksi bertumpuk penuh, Simpan tetap paling atas. */
+  .form-transaksi__aksi {
+    flex-direction: column;
+  }
+
+  .form-transaksi__simpan,
+  .form-transaksi__batal {
+    width: 100%;
+  }
+
+  .form-transaksi__radio {
+    margin-right: var(--jarak-sm);
+  }
+
+  .tabel-transaksi th,
+  .tabel-transaksi td {
+    padding: var(--jarak-sm) var(--jarak-md);
+  }
+}
+
+@media (max-width: 30rem) {
+  body {
+    font-size: 0.9375rem;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+  }
+
+  main > section {
+    padding: var(--jarak-md) var(--jarak-sm);
+    border-radius: 8px;
+  }
+
+  main > section > h2 {
+    font-size: 1.125rem;
+  }
+
+  /* Kartu ringkasan: satu kolom, nominal tidak terpotong. */
+  #ringkasan > div {
+    grid-template-columns: 1fr;
+  }
+
+  #ringkasan article {
+    padding: var(--jarak-sm) var(--jarak-md);
+  }
+
+  .transaksi-item {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    padding-inline: var(--jarak-sm);
+  }
+
+  .transaksi-item__ikon {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .transaksi-item__jumlah {
+    font-size: 0.9375rem;
+  }
+
+  .kelompok-tanggal__judul {
+    padding-inline: var(--jarak-sm);
+  }
+
+  .daftar-transaksi--kosong,
+  .grafik-pengeluaran--kosong {
+    padding: var(--jarak-md) var(--jarak-sm);
+  }
+
+  .tabel-transaksi {
+    font-size: 0.875rem;
+  }
+
+  .tabel-transaksi th,
+  .tabel-transaksi td {
+    padding: var(--jarak-sm);
+  }
+
+  footer {
+    padding-bottom: var(--jarak-lg);
+  }
+}
+
+/*
+ * Perangkat sentuh tanpa hover: angkat bayangan kartu saat
+ * hover tidak berguna, jadi bayangan dijaga tetap; fokus
+ * keyboard/sentuh tetap terlihat lewat :focus-visible dan
+ * :focus-within yang sudah ada.
+ */
+@media (hover: none) and (pointer: coarse) {
+  #ringkasan article:hover {
+    box-shadow: var(--bayangan-kartu);
+  }
+
+  .transaksi-item:hover {
+    background-color: transparent;
+  }
+
+  .transaksi-item:nth-child(even):hover {
+    background-color: var(--warna-baris-alt);
+  }
 }
