@@ -1,10 +1,11 @@
 /**
- * KasKu — Layout Dasar Dashboard, Kartu Ringkasan Saldo &
- * Tabel Transaksi
+ * KasKu — Layout Dasar Dashboard, Kartu Ringkasan Saldo,
+ * Tabel Transaksi & Dark Mode
  * Day 15 (1 Desember 2026) — layout dasar dashboard
  * Day 16 (2 Desember 2026) — kartu ringkasan saldo
  * Day 17 (3 Desember 2026) — tabel transaksi yang rapi
  * Day 20 (6 Desember 2026) — responsive untuk layar HP
+ * Day 21 (7 Desember 2026) — dark mode + toggle tema
  *
  * Fondasi tampilan dashboard KasKu: variabel warna & jarak,
  * tipografi dasar, rangka halaman (header, main, footer),
@@ -13,7 +14,9 @@
  * keterangan jumlah transaksi, dan indikator porsi pengeluaran),
  * serta perapian daftar transaksi menjadi tabel yang terbaca
  * per baris (kolom sejajar, garis pemisah, baris selang-seling,
- * dan jumlah rata kanan dengan digit tabular).
+ * dan jumlah rata kanan dengan digit tabular). Dark mode
+ * (Day 21) menukar palet lewat variabel yang sama, jadi tidak
+ * ada gaya komponen yang ditulis ulang untuk tema gelap.
  *
  * Selektor mengikuti struktur nyata halaman utama
  * (index.html: header, main, section#ringkasan,
@@ -34,11 +37,12 @@
  * padanan eksplisit bila render kartu kelak menambahkan
  * kelas pada <article>.
  *
- * Batasan hari ini (dilanjutkan hari berikutnya):
-  * - Day 21: dark mode.
- * Karena itu berkas ini hanya menetapkan tema terang;
- * penyesuaian layar kecil ada di bagian Day 20 di bawah,
- * tetapi belum ada varian gelap di sini.
+ * Day 21 menutup daftar batasan di atas: tema gelap tersedia
+ * lewat atribut data-tema="gelap" pada <html> (diatur tombol
+ * .tema-toggle + assets/js/tema.js, pilihan disimpan di
+ * localStorage) dan otomatis mengikuti preferensi sistem lewat
+ * prefers-color-scheme bila belum ada pilihan tersimpan.
+ * Penyesuaian layar kecil ada di bagian Day 20 di bawah.
 */
 
 /* ------------------------------------------------------------------ */
@@ -52,6 +56,13 @@
   --warna-teks: #1f2937;
   --warna-teks-redup: #6b7280;
   --warna-garis: #e5e7eb;
+
+  /* Skema warna bawaan untuk kontrol bawaan browser */
+  color-scheme: light;
+
+  /* Warna tombol hapus saat ditekan (Day 17, dibuat variabel
+     di Day 21 supaya tema gelap bisa menukarnya) */
+  --warna-hapus-aktif: #fee2e2;
 
   /* Warna aksen & arus uang */
   --warna-utama: #0f766e;
@@ -97,6 +108,101 @@
   /* Responsive & sentuh (Day 20) */
   --target-sentuh: 2.75rem;
   --lebar-min-tabel: 34rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tema gelap (Day 21)                                                 */
+/*                                                                     */
+/* Seluruh halaman memakai variabel dari :root, jadi tema gelap       */
+/* cukup menukar nilai variabelnya — tidak ada selektor komponen      */
+/* yang ditulis ulang. Tema aktif lewat atribut data-tema pada         */
+/* <html> (diatur assets/js/tema.js):                                  */
+/* - data-tema="gelap"  -> tema gelap (pilihan tersimpan)             */
+/* - data-tema="terang" -> tema terang (pilihan tersimpan)            */
+/* - tanpa atribut     -> mengikuti preferensi sistem lewat           */
+/*   prefers-color-scheme (cadangan bila JavaScript mati).            */
+/*                                                                     */
+/* Palet gelap menjaga identitas teal KasKu dengan versi yang         */
+/* lebih terang supaya kontras tetap terbaca di latar gelap; latar     */
+/* lembut kartu memakai rona gelap yang sama (bukan warna terang      */
+/* yang dibalik). Daftar variabel di bawah sengaja ditulis dua        */
+/* kali — sekali untuk pilihan eksplisit, sekali untuk preferensi     */
+/* sistem — dan keduanya harus dijaga tetap sama.                     */
+/* ------------------------------------------------------------------ */
+
+html[data-tema="gelap"] {
+  color-scheme: dark;
+
+  /* Warna dasar tema gelap */
+  --warna-latar: #111827;
+  --warna-permukaan: #1f2937;
+  --warna-teks: #f3f4f6;
+  --warna-teks-redup: #9ca3af;
+  --warna-garis: #374151;
+
+  /* Warna aksen & arus uang (versi terang supaya kontras
+     tetap terbaca di latar gelap) */
+  --warna-utama: #2dd4bf;
+  --warna-pemasukan: #4ade80;
+  --warna-pengeluaran: #f87171;
+
+  /* Latar lembut kartu ringkasan */
+  --warna-pemasukan-latar: #052e16;
+  --warna-pengeluaran-latar: #450a0a;
+  --warna-saldo-latar: #042f2e;
+  --warna-seimbang: #9ca3af;
+  --warna-seimbang-latar: #374151;
+
+  /* Bayangan: lebih pekat karena latar sudah gelap */
+  --bayangan: 0 1px 3px rgb(0 0 0 / 0.35);
+  --bayangan-kartu: 0 1px 2px rgb(0 0 0 / 0.30);
+  --bayangan-kartu-angkat: 0 4px 12px rgb(0 0 0 / 0.40);
+
+  /* Tabel transaksi */
+  --warna-baris-alt: #273041;
+  --warna-baris-hover: #134e4a;
+
+  /* Tombol hapus saat ditekan */
+  --warna-hapus-aktif: #7f1d1d;
+}
+
+/* Tanpa pilihan tersimpan, ikuti preferensi sistem. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema]) {
+    color-scheme: dark;
+
+    /* Warna dasar tema gelap */
+    --warna-latar: #111827;
+    --warna-permukaan: #1f2937;
+    --warna-teks: #f3f4f6;
+    --warna-teks-redup: #9ca3af;
+    --warna-garis: #374151;
+
+    /* Warna aksen & arus uang (versi terang supaya kontras
+       tetap terbaca di latar gelap) */
+    --warna-utama: #2dd4bf;
+    --warna-pemasukan: #4ade80;
+    --warna-pengeluaran: #f87171;
+
+    /* Latar lembut kartu ringkasan */
+    --warna-pemasukan-latar: #052e16;
+    --warna-pengeluaran-latar: #450a0a;
+    --warna-saldo-latar: #042f2e;
+    --warna-seimbang: #9ca3af;
+    --warna-seimbang-latar: #374151;
+
+    /* Bayangan: lebih pekat karena latar sudah gelap */
+    --bayangan: 0 1px 3px rgb(0 0 0 / 0.35);
+    --bayangan-kartu: 0 1px 2px rgb(0 0 0 / 0.30);
+    --bayangan-kartu-angkat: 0 4px 12px rgb(0 0 0 / 0.40);
+
+    /* Tabel transaksi */
+    --warna-baris-alt: #273041;
+    --warna-baris-hover: #134e4a;
+
+    /* Tombol hapus saat ditekan */
+    --warna-hapus-aktif: #7f1d1d;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,6 +261,9 @@ footer {
 }
 
 header {
+  /* position: relative supaya tombol tema (Day 21) bisa
+     diposisikan di sudut kanan atas header. */
+  position: relative;
   padding-top: var(--jarak-xl);
   padding-bottom: var(--jarak-lg);
 }
@@ -201,6 +310,78 @@ footer {
 
 footer p {
   margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toggle tema terang/gelap (Day 21)                                   */
+/*                                                                     */
+/* Tombol .tema-toggle ada di header (index.html); satu <span>        */
+/* kosong di dalamnya, ikon bulan/matahari diisi lewat konten CSS     */
+/* di bawah supaya ikon selalu cocok dengan tema yang aktif —         */
+/* termasuk saat tema gelap berasal dari preferensi sistem tanpa       */
+/* JavaScript. Label dan aria-pressed diperbarui oleh                */
+/* assets/js/tema.js.                                                */
+/* ------------------------------------------------------------------ */
+
+.tema-toggle {
+  position: absolute;
+  top: var(--jarak-lg);
+  right: var(--jarak-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-sentuh);
+  height: var(--target-sentuh);
+  border: 1px solid var(--warna-garis);
+  border-radius: 999px;
+  background-color: var(--warna-permukaan);
+  color: var(--warna-teks);
+  font-size: 1.125rem;
+  line-height: 1;
+  box-shadow: var(--bayangan);
+}
+
+.tema-toggle:hover {
+  border-color: var(--warna-utama);
+}
+
+/* Tema terang: tawarkan bulan (pindah ke gelap). */
+.tema-toggle__ikon::before {
+  content: "\1F319";
+}
+
+/* Tema gelap: tawarkan matahari (pindah ke terang). */
+html[data-tema="gelap"] .tema-toggle__ikon::before {
+  content: "\2600\FE0F";
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema]) .tema-toggle__ikon::before {
+    content: "\2600\FE0F";
+  }
+}
+
+/*
+ * Pergantian tema yang halus; dimatikan bila pengguna meminta
+ * gerakan minimal (prefers-reduced-motion).
+ */
+body,
+main > section,
+#ringkasan article,
+.daftar-transaksi,
+.tabel-transaksi__bungkus {
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  main > section,
+  #ringkasan article,
+  .daftar-transaksi,
+  .tabel-transaksi__bungkus {
+    transition: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -568,7 +749,7 @@ footer p {
 }
 
 .transaksi-item__hapus:active {
-  background-color: #fee2e2;
+  background-color: var(--warna-hapus-aktif);
 }
 
 .transaksi-item__hapus:disabled {

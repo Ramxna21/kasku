@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KasKu — Catatan Keuangan Pribadi</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
   <header>
     <h1>KasKu</h1>
     <p>Catat pemasukan &amp; pengeluaran harianmu, tanpa ribet.</p>
+    <button class="tema-toggle" id="tema-toggle" type="button" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Ganti ke mode gelap">
+      <span class="tema-toggle__ikon" aria-hidden="true"></span>
+    </button>
   </header>
 
   <main>
@@ -40,5 +44,7 @@
   <footer>
     <p>KasKu — project full-stack 30 hari oleh Ramdani Nastian (@Ramxna21)</p>
   </footer>
+
+  <script src="assets/js/tema.js" defer></script>
 </body>
 </html>
