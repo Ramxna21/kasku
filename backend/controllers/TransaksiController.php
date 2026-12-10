@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 /**
  * KasKu — Controller Transaksi
- * Day 23 (9 Desember 2026)
+ * Day 23-24 (9-10 Desember 2026)
  *
- * Endpoint daftar & tambah transaksi (index/store), jembatan antara
+ * Endpoint daftar, tambah, ubah & hapus transaksi
+ * (index/store/update/destroy), jembatan antara
  * permintaan HTTP dan model backend/models/Transaksi.php (Day 7).
  * Koneksi database diambil dari backend/config/database.php
  * (Day 22) — controller tidak membuat PDO sendiri.
  *
- * Endpoint hari ini:
+ * Endpoint:
  *   GET  /api/transaksi
  *        Daftar transaksi, terbaru dulu. Filter opsional lewat
  *        query string, mengikuti filter di sisi UI
@@ -37,26 +38,45 @@ declare(strict_types=1);
  *        `catatan` opsional — aturan lengkapnya ditegakkan model.
  *        Respons 201: { "data": <transaksi yang baru dibuat> }
  *
+ *   PUT/PATCH /api/transaksi/{id}
+ *        Ubah transaksi yang sudah ada. Body JSON parsial:
+ *        hanya field yang dikirim yang berubah, sisanya
+ *        dipertahankan model (Transaksi::update, Day 7).
+ *        Field yang dikenal sama dengan POST; `catatan: null`
+ *        mengosongkan catatan. Body tanpa satu pun field yang
+ *        dikenal ditolak 422 supaya permintaan kosong tidak
+ *        terlihat berhasil.
+ *        Respons 200: { "data": <transaksi setelah diubah> }
+ *
+ *   DELETE /api/transaksi/{id}
+ *        Hapus transaksi. Konfirmasi sebelum menghapus adalah
+ *        urusan UI (assets/js/transaksi.js, Day 11); endpoint
+ *        ini langsung menghapus. Kategori tidak ikut terhapus.
+ *        Respons 200: { "data": <transaksi yang dihapus> }
+ *        — salinan terakhirnya dikembalikan supaya UI bisa
+ *        menampilkan ringkasan/undo tanpa GET tambahan.
+ *
  * Bentuk <transaksi> sama dengan Transaksi::toArray() dan contoh
  * JSON di docs/day-02-struktur-data.md: kategori disematkan di
  * dalam tiap transaksi.
  *
  * Error selalu berbentuk { "error": "<pesan>" }:
+ *   404  transaksi dengan id tersebut tidak ditemukan
+ *        (update/destroy)
  *   422  data tidak valid (pesan dari validasi model, aman
  *        ditampilkan ke pengguna, mis. "Jumlah harus lebih dari 0.")
- *   400  body POST bukan JSON yang valid / bukan objek
+ *   400  body POST/PUT/PATCH bukan JSON yang valid / bukan objek
  *   500  kegagalan server/database — detail internal tidak
  *        dibocorkan ke pengguna
  *
  * Controller sengaja tidak membaca superglobal ($_GET/$_POST)
- * dan tidak mencetak output sendiri: index()/store() menerima
+ * dan tidak mencetak output sendiri: endpoint menerima
  * array dan mengembalikan [status HTTP, body array]. Router
  * (menyusul bersama dokumentasi API, Day 26) yang menerjemahkan
  * permintaan HTTP menjadi panggilan ini dan mencetak hasilnya
  * lewat respondJson(). Pola ini membuat endpoint mudah diuji
  * tanpa server web (docs/testing.md, Day 28).
  *
- * Endpoint ubah & hapus (update/destroy) menyusul Day 24.
  */
 
 namespace KasKu\Controllers;
@@ -131,16 +151,7 @@ class TransaksiController
      */
     public function store(array $input): array
     {
-        $data = array_intersect_key($input, array_flip([
-            'kategori_id', 'tipe', 'jumlah',
-            'tanggal', 'deskripsi', 'catatan',
-        ]));
-
-        // kategori_id dari JSON bisa berupa string ("6") bila
-        // dikirim form; model mengharapkan int.
-        if (isset($data['kategori_id'])) {
-            $data['kategori_id'] = (int) $data['kategori_id'];
-        }
+        $data = $this->fieldTransaksi($input);
 
         try {
             $id = $this->transaksi->create($data);
@@ -163,9 +174,127 @@ class TransaksiController
     }
 
     /**
-     * Parsing body JSON mentah dari permintaan POST.
+     * PUT/PATCH /api/transaksi/{id} — ubah transaksi.
      *
-     * Dipakai router: $input = TransaksiController::parseJsonBody(
+     * Pembaruan parsial: field yang tidak dikirim dipertahankan
+     * dari data lama oleh model, lalu seluruhnya divalidasi
+     * ulang — termasuk kecocokan tipe dengan kategori barunya
+     * bila kategori_id/tipe ikut berubah.
+     *
+     * Keberadaan id dicek di sini supaya "tidak ditemukan"
+     * menjadi 404, bukan 422 seperti data tidak valid (model
+     * melempar InvalidArgumentException untuk keduanya).
+     *
+     * @param array<string, mixed> $input body JSON yang sudah
+     *   diparsing router (lihat parseJsonBody()).
+     * @return array{0: int, 1: array<string, mixed>}
+     *   [status HTTP, body respons]
+     */
+    public function update(int $id, array $input): array
+    {
+        $data = $this->fieldTransaksi($input);
+        if ($data === []) {
+            return $this->error(
+                422,
+                'Tidak ada field transaksi yang diubah; kirim '
+                . 'minimal satu dari kategori_id, tipe, jumlah, '
+                . 'tanggal, deskripsi, atau catatan.'
+            );
+        }
+
+        try {
+            if ($id <= 0 || $this->transaksi->findById($id) === null) {
+                return $this->error(
+                    404,
+                    "Transaksi id {$id} tidak ditemukan."
+                );
+            }
+
+            $this->transaksi->update($id, $data);
+            $diubah = $this->transaksi->findById($id);
+        } catch (InvalidArgumentException $e) {
+            return $this->error(422, $e->getMessage());
+        } catch (Throwable) {
+            return $this->error(
+                500,
+                'Gagal mengubah transaksi. Coba lagi nanti.'
+            );
+        }
+
+        return [200, ['data' => $diubah]];
+    }
+
+    /**
+     * DELETE /api/transaksi/{id} — hapus transaksi.
+     *
+     * Salinan transaksi sebelum dihapus dikembalikan sebagai
+     * data respons (bukan 204 kosong) supaya UI bisa
+     * menampilkan ringkasan atau menawarkan undo; konfirmasi
+     * sebelum memanggil endpoint ini urusan UI (Day 11).
+     * Menghapus transaksi tidak menghapus kategorinya.
+     *
+     * @return array{0: int, 1: array<string, mixed>}
+     *   [status HTTP, body respons]
+     */
+    public function destroy(int $id): array
+    {
+        try {
+            $dihapus = $id > 0
+                ? $this->transaksi->findById($id)
+                : null;
+            if ($dihapus === null) {
+                return $this->error(
+                    404,
+                    "Transaksi id {$id} tidak ditemukan."
+                );
+            }
+
+            $this->transaksi->delete($id);
+        } catch (InvalidArgumentException $e) {
+            // Baris hilang di antara cek dan hapus (permintaan
+            // bersamaan) — perlakukan sama: tidak ditemukan.
+            return $this->error(404, $e->getMessage());
+        } catch (Throwable) {
+            return $this->error(
+                500,
+                'Gagal menghapus transaksi. Coba lagi nanti.'
+            );
+        }
+
+        return [200, ['data' => $dihapus]];
+    }
+
+    /**
+     * Saring body menjadi field transaksi yang dikenal, supaya
+     * field asing tidak ikut tersimpan. Dipakai store() dan
+     * update() agar daftar fieldnya tidak pernah berbeda.
+     *
+     * `catatan: null` dipertahankan (artinya kosongkan catatan
+     * saat update); kategori_id string dari form ("6")
+     * dinormalisasi menjadi int yang diharapkan model.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private function fieldTransaksi(array $input): array
+    {
+        $data = array_intersect_key($input, array_flip([
+            'kategori_id', 'tipe', 'jumlah',
+            'tanggal', 'deskripsi', 'catatan',
+        ]));
+
+        if (isset($data['kategori_id'])) {
+            $data['kategori_id'] = (int) $data['kategori_id'];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Parsing body JSON mentah dari permintaan POST/PUT/PATCH.
+     *
+     * Dipakai router untuk POST/PUT/PATCH: $input =
+     *   TransaksiController::parseJsonBody(
      *     file_get_contents('php://input')
      * );
      *
@@ -194,7 +323,7 @@ class TransaksiController
     }
 
     /**
-     * Cetak hasil index()/store() sebagai respons JSON.
+     * Cetak hasil endpoint sebagai respons JSON.
      *
      * Satu-satunya tempat controller menyentuh output HTTP;
      * dipanggil router setelah endpoint selesai.
