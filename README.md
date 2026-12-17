@@ -8,6 +8,13 @@ Project ini dibangun **bertahap selama 30 hari** (17 November–16 Desember 2026
 bisa diikuti di [ROADMAP-30-HARI.md](ROADMAP-30-HARI.md), dan catatan
 penutupnya ada di [docs/day-29-retrospektif.md](docs/day-29-retrospektif.md).
 
+Setelah rangkaian awal selesai, pengembangan **dilanjutkan sampai akhir
+Desember 2026 (Day 31–45, 17–31 Desember 2026)** dengan fokus penyempurnaan:
+validasi input, filter & pencarian transaksi, statistik, unit test,
+aksesibilitas, dan dokumentasi. Daftar fitur di bawah adalah kondisi project
+saat ini; rencana lanjutan ada di bagian
+[Roadmap Lanjutan (Day 31–45)](#roadmap-lanjutan-day-3145).
+
 ## Fitur
 
 - ✅ Catat transaksi: pemasukan & pengeluaran, lengkap dengan kategori,
@@ -72,6 +79,20 @@ kasku/
 
 ## Cara Menjalankan
 
+**Prasyarat:**
+
+- Browser modern (untuk frontend saja, ini sudah cukup)
+- PHP 8.x (untuk server lokal dan backend)
+- MySQL/MariaDB (hanya jika ingin memakai database; frontend bisa dicoba
+  tanpa database karena memakai data contoh di `assets/js/data.js`)
+
+Clone repo ini, lalu masuk ke foldernya:
+
+```bash
+git clone https://github.com/Ramxna21/kasku.git
+cd kasku
+```
+
 ### 1. Frontend (paling cepat)
 
 Cukup buka `index.html` di browser, atau jalankan server statis sederhana
@@ -128,12 +149,38 @@ Environment variable yang dikenal: `DB_HOST`, `DB_PORT`, `DB_NAME`,
 - [docs/day-29-retrospektif.md](docs/day-29-retrospektif.md) — yang berhasil,
   kendala, dan pelajaran selama 30 hari
 
-## Penutup 30 Hari
+## Roadmap Lanjutan (Day 31–45)
+
+Penyempurnaan harian sampai 31 Desember 2026. Beberapa hal di daftar ini
+sudah ada fondasinya dari rangkaian 30 hari pertama (mis. filter kategori,
+export CSV, ringkasan bulanan, dokumentasi API) — pada fase ini fokusnya
+memperkuat dan melengkapinya, bukan membangun ulang dari nol.
+
+| Day | Tanggal | Fokus |
+| --- | --- | --- |
+| 31 | 17 Des 2026 | Rapikan README: fitur terbaru & cara menjalankan project |
+| 32 | 18 Des 2026 | Tambah/perbaiki validasi input transaksi |
+| 33 | 19 Des 2026 | Filter transaksi berdasarkan kategori |
+| 34 | 20 Des 2026 | Filter transaksi berdasarkan rentang tanggal |
+| 35 | 21 Des 2026 | Ringkasan pemasukan vs pengeluaran per bulan |
+| 36 | 22 Des 2026 | Ekspor data transaksi ke CSV |
+| 37 | 23 Des 2026 | Pencarian transaksi berdasarkan catatan/deskripsi |
+| 38 | 24 Des 2026 | Perbaiki tampilan responsif halaman utama |
+| 39 | 25 Des 2026 | Halaman/komponen statistik sederhana (total per kategori) |
+| 40 | 26 Des 2026 | Unit test fungsi perhitungan saldo/ringkasan |
+| 41 | 27 Des 2026 | Unit test validasi/formatter mata uang |
+| 42 | 28 Des 2026 | Rapikan struktur folder, hapus kode mati |
+| 43 | 29 Des 2026 | Dokumentasi API/endpoints yang sudah ada |
+| 44 | 30 Des 2026 | Aksesibilitas dasar (label form, alt text, fokus keyboard) |
+| 45 | 31 Des 2026 | Finalisasi akhir tahun: README/CHANGELOG + verifikasi project |
+
+## Status Pengembangan
 
 Day 30 (16 Desember 2026) menutup rangkaian awal KasKu: fondasi data,
 logika inti, tampilan, sampai backend dan dokumentasi API sudah dibangun
-satu langkah nyata per hari, tanpa commit kosong. Project ini dilanjutkan
-dengan penyempurnaan kecil sampai akhir Desember 2026.
+satu langkah nyata per hari, tanpa commit kosong. Mulai Day 31
+(17 Desember 2026) project dilanjutkan dengan penyempurnaan kecil setiap
+hari sampai akhir Desember 2026 sesuai roadmap lanjutan di atas.
 
 ## Pengembang
 
