@@ -46,7 +46,16 @@
  * - `tanggal` wajib tanggal yang valid dan tidak boleh di masa
  *   depan (tanggal kejadian, bukan tanggal input).
  * - `deskripsi` wajib diisi (maks. 255 karakter); `catatan`
- *   opsional.
+ *   opsional (maks. 1.000 karakter).
+ *
+ * Day 32 (18 Desember 2026) — perketat validasi input: `jumlah`
+ * maksimal 2 angka di belakang koma (sebelumnya 0,001 lolos lalu
+ * terbulatkan menjadi Rp0 saat normalisasi), `catatan` dibatasi
+ * 1.000 karakter dan di-trim (spasi saja menjadi null),
+ * `kategori_id` menolak boolean/teks bukan bilangan bulat, dan
+ * `validasiTransaksi()` menolak input bukan objek dengan daftar
+ * galat, bukan melempar TypeError. Aturan yang sama ditegakkan
+ * di backend/models/Transaksi.php.
  *
  * Bentuk transaksi yang dihasilkan sama dengan contoh JSON di
  * Day 2 dan data contoh Day 5: kategori disematkan di dalam
@@ -85,6 +94,10 @@ export const TIPE_VALID = [TIPE_PEMASUKAN, TIPE_PENGELUARAN];
 
 /** Batas kolom, mengikuti database/schema.sql dan Day 2. */
 export const MAKSIMAL_DESKRIPSI = 255;
+
+/** Batas `catatan` (kolom TEXT) — cukup untuk catatan bebas,
+ *  tapi menolak kiriman raksasa yang jelas bukan catatan. */
+export const MAKSIMAL_CATATAN = 1000;
 
 /* ------------------------------------------------------------------ */
 /* Galat validasi                                                       */
@@ -133,7 +146,14 @@ export class ErrorValidasiTransaksi extends Error {
  * @returns {{field: string, pesan: string}|null} null bila valid.
  */
 export function validasiKategoriId(kategoriId, kategori = KATEGORI_DEFAULT) {
-  const id = Number(kategoriId);
+  // Boolean dan teks bukan bilangan bulat ("1.5", "1abc") ditolak:
+  // Number(true) === 1 dan Number(" 1 ") === 1 sebelumnya lolos.
+  const id =
+    typeof kategoriId === 'number'
+      ? kategoriId
+      : typeof kategoriId === 'string' && /^\d+$/.test(kategoriId.trim())
+        ? Number(kategoriId.trim())
+        : NaN;
   if (!Number.isInteger(id) || id <= 0) {
     return { field: 'kategori_id', pesan: 'Kategori wajib dipilih.' };
   }
@@ -226,6 +246,19 @@ export function validasiJumlah(jumlah) {
       pesan: 'Jumlah maksimal Rp999.999.999.999,99.',
     };
   }
+  // DECIMAL(15,2): maksimal 2 angka di belakang koma. Tanpa ini
+  // 0,001 lolos (> 0) lalu normalisasi membulatkannya menjadi
+  // Rp0, dan 100,999 diam-diam berubah menjadi Rp101. Toleransi
+  // mengikuti besar angka karena sen tidak selalu terwakili
+  // persis sebagai float pada nominal sangat besar.
+  const sen = angka * 100;
+  const toleransi = Math.max(1e-6, Math.abs(angka) * 2e-14);
+  if (Math.abs(sen - Math.round(sen)) > toleransi) {
+    return {
+      field: 'jumlah',
+      pesan: 'Jumlah maksimal 2 angka di belakang koma.',
+    };
+  }
   return null;
 }
 
@@ -270,7 +303,8 @@ export function validasiDeskripsi(deskripsi) {
 }
 
 /**
- * Periksa `catatan` — opsional; bila diisi harus berupa teks.
+ * Periksa `catatan` — opsional; bila diisi harus berupa teks
+ * maksimal MAKSIMAL_CATATAN karakter (setelah di-trim).
  *
  * @returns {{field: string, pesan: string}|null} null bila valid.
  */
@@ -280,6 +314,12 @@ export function validasiCatatan(catatan) {
   }
   if (typeof catatan !== 'string') {
     return { field: 'catatan', pesan: 'Catatan harus berupa teks.' };
+  }
+  if ([...catatan.trim()].length > MAKSIMAL_CATATAN) {
+    return {
+      field: 'catatan',
+      pesan: `Catatan maksimal ${MAKSIMAL_CATATAN} karakter.`,
+    };
   }
   return null;
 }
@@ -299,6 +339,9 @@ export function validasiCatatan(catatan) {
  *   kosong bila semua valid.
  */
 export function validasiTransaksi(data, opsi = {}) {
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    return [{ field: 'transaksi', pesan: 'Data transaksi harus berupa objek.' }];
+  }
   const kategori = opsi.kategori ?? KATEGORI_DEFAULT;
   const errors = [];
 
@@ -356,9 +399,9 @@ export function normalisasiTransaksi(data) {
     tanggal,
     deskripsi: data.deskripsi.trim(),
     catatan:
-      data.catatan === undefined || data.catatan === null || data.catatan === ''
+      typeof data.catatan !== 'string' || data.catatan.trim() === ''
         ? null
-        : data.catatan,
+        : data.catatan.trim(),
   };
 }
 

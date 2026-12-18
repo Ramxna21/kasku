@@ -99,10 +99,10 @@ transaksi supaya UI tidak perlu permintaan tambahan:
 | `kategori_id` | integer | ID kategori (lihat daftar kategori bawaan di `backend/models/Kategori.php`, Day 6) |
 | `kategori` | objek | `id`, `nama`, `tipe`, `ikon`, `warna` kategori tersebut |
 | `tipe` | string | `pemasukan` atau `pengeluaran` |
-| `jumlah` | number | Nominal Rupiah, harus lebih dari 0 |
+| `jumlah` | number | Nominal Rupiah, harus lebih dari 0, maks. 2 angka di belakang koma |
 | `tanggal` | string | `YYYY-MM-DD` |
 | `deskripsi` | string | Wajib diisi, maks. 255 karakter |
-| `catatan` | string \| null | Opsional |
+| `catatan` | string \| null | Opsional, maks. 1.000 karakter |
 | `created_at` / `updated_at` | string | Diisi otomatis database |
 
 ## Endpoint transaksi
@@ -158,10 +158,10 @@ curl -X POST "http://localhost:8000/api/transaksi" \
 | --- | --- | --- |
 | `kategori_id` | ya | Kategori harus dipilih dan ada |
 | `tipe` | ya | `pemasukan` atau `pengeluaran`, sejalan dengan tipe kategorinya |
-| `jumlah` | ya | Angka lebih dari 0 |
+| `jumlah` | ya | Angka lebih dari 0, maks. 2 angka di belakang koma (mis. `0.001` ditolak `422`) |
 | `deskripsi` | ya | Maks. 255 karakter |
 | `tanggal` | tidak | Boleh dikosongkan, berarti hari ini |
-| `catatan` | tidak | Teks bebas opsional |
+| `catatan` | tidak | Teks bebas opsional, maks. 1.000 karakter; spasi saja dianggap kosong (`null`) |
 
 Respons `201`: `{ "data": <transaksi yang baru dibuat> }`
 (termasuk `id` dan kategori tersemat). Data tidak valid → `422`,

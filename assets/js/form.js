@@ -44,6 +44,7 @@ import { tanggalHariIni } from './format.js';
 import { KATEGORI_DEFAULT } from './data.js';
 import {
   ErrorValidasiTransaksi,
+  MAKSIMAL_CATATAN,
   MAKSIMAL_DESKRIPSI,
   TIPE_PEMASUKAN,
   TIPE_PENGELUARAN,
@@ -589,7 +590,7 @@ export function renderFormTransaksi(nilai = {}, opsi = {}) {
     prefix,
     'catatan',
     `<textarea class="form-transaksi__kontrol" id="${prefix}-catatan" name="catatan" ` +
-      `rows="2" placeholder="Opsional"` +
+      `maxlength="${MAKSIMAL_CATATAN}" rows="2" placeholder="Opsional"` +
       `${atributAria(prefix, 'catatan', false, Boolean(perField.catatan))}>` +
       `${escapeHtml(nilaiEfektif.catatan)}</textarea>`,
     { pesan: perField.catatan },

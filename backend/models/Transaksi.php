@@ -19,7 +19,16 @@ declare(strict_types=1);
  * - `tanggal` wajib tanggal yang valid dan tidak boleh di masa
  *   depan (tanggal kejadian, bukan tanggal input).
  * - `deskripsi` wajib diisi (maks. 255 karakter); `catatan`
- *   opsional.
+ *   opsional (maks. 1.000 karakter).
+ *
+ * Day 32 (18 Desember 2026) — perketat validasi input, sama
+ * dengan assets/js/transaksi.js: `jumlah` maksimal 2 angka di
+ * belakang koma (sebelumnya 0,001 lolos lalu terbulatkan
+ * DECIMAL(15,2) menjadi 0,00), `catatan` dibatasi 1.000
+ * karakter dan di-trim (spasi saja menjadi null), dan field
+ * bertipe salah (array/objek/boolean, `kategori_id` 1,5 atau
+ * "1abc") ditolak dengan pesan jelas, bukan di-cast diam-diam
+ * menjadi "Array"/1.
  * - Kategori yang masih dipakai transaksi tidak boleh dihapus —
  *   ditegakkan oleh FOREIGN KEY ... ON DELETE RESTRICT di tabel
  *   `transaksi` (dicek juga di backend/models/Kategori.php).
@@ -66,6 +75,9 @@ class Transaksi
      */
     public const MAKSIMAL_JUMLAH = 999999999999.99;
     public const MAKSIMAL_DESKRIPSI = 255;
+
+    /** Batas `catatan` (kolom TEXT), sama dengan MAKSIMAL_CATATAN di JS. */
+    public const MAKSIMAL_CATATAN = 1000;
 
     private PDO $pdo;
 
@@ -358,19 +370,29 @@ class Transaksi
         if ($jumlah === null || $jumlah === '') {
             throw new InvalidArgumentException('Jumlah wajib diisi.');
         }
-        if (!is_numeric($jumlah)) {
+        if (is_bool($jumlah) || !is_numeric($jumlah)) {
             throw new InvalidArgumentException(
-                "Jumlah harus berupa angka, bukan '{$jumlah}'."
+                'Jumlah harus berupa angka.'
             );
         }
 
         $jumlah = (float) $jumlah;
-        if ($jumlah <= 0) {
+        if (!is_finite($jumlah) || $jumlah <= 0) {
             throw new InvalidArgumentException('Jumlah harus lebih dari 0.');
         }
         if ($jumlah > self::MAKSIMAL_JUMLAH) {
             throw new InvalidArgumentException(
                 'Jumlah maksimal Rp999.999.999.999,99.'
+            );
+        }
+        // DECIMAL(15,2): maksimal 2 angka di belakang koma, supaya
+        // 0,001 tidak terbulatkan menjadi 0,00 di database dan
+        // 100,999 tidak diam-diam berubah menjadi 101,00.
+        $sen = $jumlah * 100;
+        $toleransi = max(1e-6, abs($jumlah) * 2e-14);
+        if (abs($sen - round($sen)) > $toleransi) {
+            throw new InvalidArgumentException(
+                'Jumlah maksimal 2 angka di belakang koma.'
             );
         }
 
@@ -413,23 +435,42 @@ class Transaksi
      */
     private function validasiData(array $data): array
     {
-        $kategoriId = (int) ($data['kategori_id'] ?? 0);
-        if ($kategoriId <= 0) {
+        // Hanya bilangan bulat (atau teks digitnya) yang diterima:
+        // (int) 1.5 dan (int) '1abc' sebelumnya diam-diam menjadi 1.
+        $kategoriMentah = $data['kategori_id'] ?? null;
+        if (is_string($kategoriMentah) && preg_match('/^\d+$/', trim($kategoriMentah)) === 1) {
+            $kategoriMentah = (int) trim($kategoriMentah);
+        }
+        if (!is_int($kategoriMentah) || $kategoriMentah <= 0) {
             throw new InvalidArgumentException('Kategori wajib dipilih.');
         }
+        $kategoriId = $kategoriMentah;
 
-        $tipe = (string) ($data['tipe'] ?? '');
+        $tipe = $data['tipe'] ?? '';
+        if (!is_string($tipe)) {
+            throw new InvalidArgumentException(
+                "Tipe transaksi harus 'pemasukan' atau 'pengeluaran'."
+            );
+        }
         $this->validasiTipe($tipe);
 
         $jumlah = $this->validasiJumlah($data['jumlah'] ?? null);
 
         // Tanggal kejadian; kosong berarti hari ini.
         $tanggal = $data['tanggal'] ?? '';
+        if ($tanggal !== null && $tanggal !== '' && !is_string($tanggal)) {
+            throw new InvalidArgumentException(
+                "Tanggal harus format 'YYYY-MM-DD' yang valid."
+            );
+        }
         $tanggal = $tanggal === null || $tanggal === ''
             ? date('Y-m-d')
-            : $this->validasiTanggal((string) $tanggal);
+            : $this->validasiTanggal($tanggal);
 
-        $deskripsi = trim((string) ($data['deskripsi'] ?? ''));
+        if (!is_string($data['deskripsi'] ?? null)) {
+            throw new InvalidArgumentException('Deskripsi wajib diisi.');
+        }
+        $deskripsi = trim($data['deskripsi']);
         if ($deskripsi === '') {
             throw new InvalidArgumentException('Deskripsi wajib diisi.');
         }
@@ -440,7 +481,18 @@ class Transaksi
         }
 
         $catatan = $data['catatan'] ?? null;
-        $catatan = $catatan === null || $catatan === '' ? null : (string) $catatan;
+        if ($catatan !== null && !is_string($catatan)) {
+            throw new InvalidArgumentException('Catatan harus berupa teks.');
+        }
+        $catatan = $catatan === null ? null : trim($catatan);
+        if ($catatan === '') {
+            $catatan = null;
+        }
+        if ($catatan !== null && mb_strlen($catatan) > self::MAKSIMAL_CATATAN) {
+            throw new InvalidArgumentException(
+                'Catatan maksimal ' . self::MAKSIMAL_CATATAN . ' karakter.'
+            );
+        }
 
         return [
             'kategori_id' => $kategoriId,
