@@ -36,8 +36,14 @@
 
     <section id="daftar-transaksi">
       <h2>Transaksi Terakhir</h2>
-      <p>Belum ada transaksi. Fitur pencatatan dibangun bertahap — lihat ROADMAP-30-HARI.md.</p>
-      <ul id="list-transaksi"></ul>
+      <div class="filter-transaksi">
+        <label for="filter-kategori">Filter kategori</label>
+        <select id="filter-kategori" name="kategori_id"></select>
+        <p id="status-filter" role="status" aria-live="polite"></p>
+      </div>
+      <div id="wadah-daftar-transaksi">
+        <p>Memuat transaksi…</p>
+      </div>
     </section>
   </main>
 
@@ -46,5 +52,6 @@
   </footer>
 
   <script src="assets/js/tema.js" defer></script>
+  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
