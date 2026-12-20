@@ -39,6 +39,11 @@
       <div class="filter-transaksi">
         <label for="filter-kategori">Filter kategori</label>
         <select id="filter-kategori" name="kategori_id"></select>
+        <label for="filter-tanggal-mulai">Dari tanggal</label>
+        <input id="filter-tanggal-mulai" name="tanggal_mulai" type="date" />
+        <label for="filter-tanggal-selesai">Sampai tanggal</label>
+        <input id="filter-tanggal-selesai" name="tanggal_selesai" type="date" />
+        <button id="reset-rentang-tanggal" type="button">Reset rentang tanggal</button>
         <p id="status-filter" role="status" aria-live="polite"></p>
       </div>
       <div id="wadah-daftar-transaksi">
