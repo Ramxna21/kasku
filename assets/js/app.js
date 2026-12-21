@@ -2,6 +2,7 @@
  * KasKu — Pemasangan UI Halaman Utama
  * Day 33 (19 Desember 2026) — filter kategori
  * Day 34 (20 Desember 2026) — filter rentang tanggal
+ * Day 35 (21 Desember 2026) — ringkasan per bulan
  *
  * Logika filter per kategori sudah ada sejak Day 12
  * (assets/js/filter.js) dan filter yang sama juga diterima
@@ -54,6 +55,7 @@ import {
   normalisasiRentangTanggal,
   rentangTanggalAktif,
 } from './filter-tanggal.js';
+import { renderRingkasanBulanan } from './ringkasan-bulanan.js';
 import { renderDaftarTransaksi, urutkanTransaksi } from './transaksi.js';
 
 const selectKategori = document.getElementById('filter-kategori');
@@ -64,9 +66,18 @@ const inputTanggalSelesai = document.getElementById(
 const tombolResetRentang = document.getElementById('reset-rentang-tanggal');
 const wadahDaftar = document.getElementById('wadah-daftar-transaksi');
 const statusFilter = document.getElementById('status-filter');
+const wadahRingkasanBulanan = document.getElementById(
+  'wadah-ringkasan-bulanan',
+);
 
 if (selectKategori && wadahDaftar) {
   const daftar = getTransaksiContoh();
+
+  // Ringkasan per bulan (Day 35) menghitung seluruh daftar,
+  // tidak mengikuti filter kategori/rentang tanggal di bawah.
+  if (wadahRingkasanBulanan) {
+    wadahRingkasanBulanan.innerHTML = renderRingkasanBulanan(daftar);
+  }
 
   selectKategori.innerHTML = renderOpsiFilterKategori(daftar);
 

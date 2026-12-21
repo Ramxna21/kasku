@@ -1292,3 +1292,76 @@ main > section {
     background-color: var(--warna-baris-alt);
   }
 }
+
+/* Ringkasan pemasukan vs pengeluaran per bulan (Day 35) */
+.ringkasan-bulanan__gulir {
+  overflow-x: auto;
+}
+
+.ringkasan-bulanan {
+  width: 100%;
+  min-width: var(--lebar-min-tabel);
+  border-collapse: collapse;
+  background-color: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-tabel);
+  box-shadow: var(--bayangan-kartu);
+}
+
+.ringkasan-bulanan caption {
+  padding: var(--jarak-sm) var(--padding-baris-x);
+  color: var(--warna-teks-redup);
+  text-align: left;
+}
+
+.ringkasan-bulanan th,
+.ringkasan-bulanan td {
+  padding: var(--padding-baris-y) var(--padding-baris-x);
+  border-top: 1px solid var(--warna-garis);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ringkasan-bulanan th:first-child {
+  text-align: left;
+}
+
+.ringkasan-bulanan thead th {
+  border-top: none;
+  color: var(--warna-teks-redup);
+  font-weight: 600;
+}
+
+.ringkasan-bulanan tbody tr:nth-child(even) {
+  background-color: var(--warna-baris-alt);
+}
+
+.ringkasan-bulanan__pemasukan {
+  color: var(--warna-pemasukan);
+}
+
+.ringkasan-bulanan__pengeluaran {
+  color: var(--warna-pengeluaran);
+}
+
+.ringkasan-bulanan__saldo--surplus {
+  color: var(--warna-pemasukan);
+}
+
+.ringkasan-bulanan__saldo--defisit {
+  color: var(--warna-pengeluaran);
+}
+
+.ringkasan-bulanan__saldo--seimbang {
+  color: var(--warna-seimbang);
+}
+
+.ringkasan-bulanan__status {
+  color: var(--warna-teks-redup);
+  font-size: 0.875em;
+}
+
+.ringkasan-bulanan--kosong {
+  padding: var(--jarak-md);
+  color: var(--warna-teks-redup);
+}
