@@ -3,6 +3,7 @@
  * Day 33 (19 Desember 2026) — filter kategori
  * Day 34 (20 Desember 2026) — filter rentang tanggal
  * Day 35 (21 Desember 2026) — ringkasan per bulan
+ * Day 36 (22 Desember 2026) — tombol ekspor CSV
  *
  * Logika filter per kategori sudah ada sejak Day 12
  * (assets/js/filter.js) dan filter yang sama juga diterima
@@ -55,6 +56,7 @@ import {
   normalisasiRentangTanggal,
   rentangTanggalAktif,
 } from './filter-tanggal.js';
+import { unduhCsvTransaksi } from './export.js';
 import { renderRingkasanBulanan } from './ringkasan-bulanan.js';
 import { renderDaftarTransaksi, urutkanTransaksi } from './transaksi.js';
 
@@ -64,6 +66,7 @@ const inputTanggalSelesai = document.getElementById(
   'filter-tanggal-selesai',
 );
 const tombolResetRentang = document.getElementById('reset-rentang-tanggal');
+const tombolEksporCsv = document.getElementById('ekspor-csv');
 const wadahDaftar = document.getElementById('wadah-daftar-transaksi');
 const statusFilter = document.getElementById('status-filter');
 const wadahRingkasanBulanan = document.getElementById(
@@ -96,6 +99,9 @@ if (selectKategori && wadahDaftar) {
     tanggal_selesai: inputTanggalSelesai ? inputTanggalSelesai.value : '',
   });
 
+  // Hasil filter terakhir yang sah; inilah yang diekspor.
+  let hasilTerakhir = [];
+
   const tampilkan = () => {
     const labelKategori = labelFilterKategori(selectKategori.value);
     let rentang;
@@ -116,6 +122,10 @@ if (selectKategori && wadahDaftar) {
         rentang,
       ),
     );
+    hasilTerakhir = hasil;
+    if (tombolEksporCsv) {
+      tombolEksporCsv.disabled = hasil.length === 0;
+    }
     const labelRentang = labelRentangTanggal(rentang);
     const rentangAktif = rentangTanggalAktif(rentang);
 
@@ -149,6 +159,18 @@ if (selectKategori && wadahDaftar) {
         inputTanggalSelesai.value = '';
       }
       tampilkan();
+    });
+  }
+  if (tombolEksporCsv) {
+    tombolEksporCsv.addEventListener('click', () => {
+      if (hasilTerakhir.length === 0) {
+        return;
+      }
+      const namaFile = unduhCsvTransaksi(hasilTerakhir);
+      if (statusFilter) {
+        statusFilter.textContent =
+          `Mengekspor ${hasilTerakhir.length} transaksi ke ${namaFile}.`;
+      }
     });
   }
   tampilkan();
