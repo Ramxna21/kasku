@@ -4,6 +4,7 @@
  * Day 34 (20 Desember 2026) — filter rentang tanggal
  * Day 35 (21 Desember 2026) — ringkasan per bulan
  * Day 36 (22 Desember 2026) — tombol ekspor CSV
+ * Day 37 (23 Desember 2026) — pencarian catatan/deskripsi
  *
  * Logika filter per kategori sudah ada sejak Day 12
  * (assets/js/filter.js) dan filter yang sama juga diterima
@@ -11,17 +12,22 @@
  * di halaman utama. Day 34 menambah filter rentang tanggal
  * (assets/js/filter-tanggal.js) di sebelahnya: dua
  * <input type="date"> untuk tanggal mulai dan selesai,
- * plus tombol reset rentang.
+ * plus tombol reset rentang. Day 37 menambah pencarian
+ * kata kunci (assets/js/pencarian.js): satu
+ * <input type="search"> yang dicocokkan ke deskripsi dan
+ * catatan tiap transaksi, plus tombol reset pencarian.
  *
- * Kedua filter digabung dengan logika DAN: transaksi harus
- * cocok kategorinya DAN berada di dalam rentang tanggalnya.
- * Batas tanggal yang kosong berarti tanpa batas di sisi
- * itu, jadi mengosongkan kedua input sama dengan
- * "semua tanggal". Rentang yang tidak sah (tanggal mulai
- * melewati tanggal selesai) tidak mengosongkan daftar —
- * pesannya diumumkan lewat elemen aria-live dan daftar
- * terakhir yang sah tetap tampil sampai rentangnya
- * diperbaiki.
+ * Ketiga filter digabung dengan logika DAN: transaksi harus
+ * cocok kategorinya, berada di dalam rentang tanggalnya,
+ * DAN cocok kata kuncinya. Batas tanggal yang kosong
+ * berarti tanpa batas di sisi itu, jadi mengosongkan kedua
+ * input sama dengan "semua tanggal"; kata kunci kosong
+ * berarti tanpa pencarian. Rentang yang tidak sah (tanggal
+ * mulai melewati tanggal selesai) tidak mengosongkan
+ * daftar — pesannya diumumkan lewat elemen aria-live dan
+ * daftar terakhir yang sah tetap tampil sampai rentangnya
+ * diperbaiki. Hasil gabungan inilah yang diekspor CSV
+ * (Day 36).
  *
  * Alur:
  *   getTransaksiContoh()          -> daftar awal (salinan seed)
@@ -29,6 +35,7 @@
  *   batasRentangDariDaftar()      -> min/max pemilih tanggal
  *   filterPerKategori()           -> saring sesuai kategori
  *   filterPerRentangTanggal()     -> saring sesuai rentang
+ *   cariTransaksi()               -> saring sesuai kata kunci
  *   urutkanTransaksi()            -> terbaru dulu
  *   renderDaftarTransaksi()       -> HTML daftar per tanggal
  *
@@ -36,8 +43,10 @@
  * filter.js, jadi nilai <select> bisa diteruskan apa adanya
  * ke filterPerKategori() tanpa konversi; nilai input tanggal
  * ('YYYY-MM-DD' atau '') juga diteruskan apa adanya ke
- * filterPerRentangTanggal(). Jumlah hasil diumumkan lewat
- * elemen aria-live supaya pembaca layar tahu daftar berubah.
+ * filterPerRentangTanggal(), dan nilai input pencarian apa
+ * adanya ke cariTransaksi() (normalisasinya di pencarian.js).
+ * Jumlah hasil diumumkan lewat elemen aria-live supaya
+ * pembaca layar tahu daftar berubah.
  *
  * Data masih transaksi contoh; penyimpanan tetap/API
  * menyusul — yang diganti nanti hanya sumber `daftar`.
@@ -57,6 +66,11 @@ import {
   rentangTanggalAktif,
 } from './filter-tanggal.js';
 import { unduhCsvTransaksi } from './export.js';
+import {
+  cariTransaksi,
+  labelPencarian,
+  pencarianAktif,
+} from './pencarian.js';
 import { renderRingkasanBulanan } from './ringkasan-bulanan.js';
 import { renderDaftarTransaksi, urutkanTransaksi } from './transaksi.js';
 
@@ -66,6 +80,8 @@ const inputTanggalSelesai = document.getElementById(
   'filter-tanggal-selesai',
 );
 const tombolResetRentang = document.getElementById('reset-rentang-tanggal');
+const inputPencarian = document.getElementById('pencarian-transaksi');
+const tombolResetPencarian = document.getElementById('reset-pencarian');
 const tombolEksporCsv = document.getElementById('ekspor-csv');
 const wadahDaftar = document.getElementById('wadah-daftar-transaksi');
 const statusFilter = document.getElementById('status-filter');
@@ -116,10 +132,14 @@ if (selectKategori && wadahDaftar) {
       return;
     }
 
+    const kataKunci = inputPencarian ? inputPencarian.value : '';
     const hasil = urutkanTransaksi(
-      filterPerRentangTanggal(
-        filterPerKategori(daftar, selectKategori.value),
-        rentang,
+      cariTransaksi(
+        filterPerRentangTanggal(
+          filterPerKategori(daftar, selectKategori.value),
+          rentang,
+        ),
+        kataKunci,
       ),
     );
     hasilTerakhir = hasil;
@@ -128,19 +148,22 @@ if (selectKategori && wadahDaftar) {
     }
     const labelRentang = labelRentangTanggal(rentang);
     const rentangAktif = rentangTanggalAktif(rentang);
+    const cariAktif = pencarianAktif(kataKunci);
+    const labelCari = labelPencarian(kataKunci);
 
     wadahDaftar.innerHTML = renderDaftarTransaksi(hasil, {
-      pesanKosong: rentangAktif
-        ? `Belum ada transaksi pada kategori ${labelKategori} ` +
-          `dalam rentang ${labelRentang}.`
-        : `Belum ada transaksi pada kategori ${labelKategori}.`,
+      pesanKosong:
+        `Belum ada transaksi pada kategori ${labelKategori}` +
+        `${rentangAktif ? ` dalam rentang ${labelRentang}` : ''}` +
+        `${cariAktif ? ` dengan ${labelCari}` : ''}.`,
     });
 
     if (statusFilter) {
       statusFilter.textContent =
         `Menampilkan ${hasil.length} dari ${daftar.length} ` +
         `transaksi (${labelKategori}` +
-        `${rentangAktif ? ` · ${labelRentang}` : ''}).`;
+        `${rentangAktif ? ` · ${labelRentang}` : ''}` +
+        `${cariAktif ? ` · ${labelCari}` : ''}).`;
     }
   };
 
@@ -157,6 +180,20 @@ if (selectKategori && wadahDaftar) {
       }
       if (inputTanggalSelesai) {
         inputTanggalSelesai.value = '';
+      }
+      tampilkan();
+    });
+  }
+  if (inputPencarian) {
+    // 'input' (bukan 'change') supaya daftar menyaring
+    // selagi pengguna mengetik, tanpa menunggu Enter/blur.
+    inputPencarian.addEventListener('input', tampilkan);
+  }
+  if (tombolResetPencarian) {
+    tombolResetPencarian.addEventListener('click', () => {
+      if (inputPencarian) {
+        inputPencarian.value = '';
+        inputPencarian.focus();
       }
       tampilkan();
     });
