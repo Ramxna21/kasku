@@ -1365,3 +1365,151 @@ main > section {
   padding: var(--jarak-md);
   color: var(--warna-teks-redup);
 }
+
+/* ------------------------------------------------------------------ */
+/* Tampilan responsif halaman utama: kontrol filter & tabel bulanan   */
+/* (Day 38, 24 Desember 2026)                                          */
+/*                                                                     */
+/* Kontrol .filter-transaksi (filter kategori Day 33, rentang        */
+/* tanggal Day 34, tombol ekspor CSV Day 36, pencarian Day 37)       */
+/* selama ini belum punya gaya sama sekali, jadi di layar kecil      */
+/* label, input tanggal, dan tombolnya berdesakan mengikuti lebar    */
+/* bawaan browser. Bagian ini menatanya: di layar lebar label dan    */
+/* kontrol mengalir berdampingan dan membungkus ke baris berikutnya, */
+/* di layar HP (30rem) semuanya bertumpuk selebar kartu dengan       */
+/* target sentuh yang sama seperti form transaksi (Day 20). Tabel    */
+/* ringkasan bulanan (Day 35) juga diberi padding sel yang lebih     */
+/* ramping di layar kecil; tabelnya tetap digeser mendatar di dalam  */
+/* .ringkasan-bulanan__gulir, bukan dipaksa muat.                    */
+/* ------------------------------------------------------------------ */
+
+.filter-transaksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jarak-sm);
+  margin-bottom: var(--jarak-md);
+}
+
+.filter-transaksi label {
+  flex: none;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.filter-transaksi select,
+.filter-transaksi input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: var(--target-sentuh);
+  padding: var(--jarak-sm) var(--jarak-md);
+  border: 1px solid var(--warna-garis);
+  border-radius: 8px;
+  background-color: var(--warna-permukaan);
+  color: var(--warna-teks);
+  font: inherit;
+}
+
+.filter-transaksi button {
+  flex: none;
+  min-height: var(--target-sentuh);
+  padding: var(--jarak-sm) var(--jarak-md);
+  border: 1px solid var(--warna-garis);
+  border-radius: 8px;
+  background-color: var(--warna-permukaan);
+  color: var(--warna-teks);
+  font-weight: 600;
+}
+
+.filter-transaksi button:hover:not(:disabled) {
+  border-color: var(--warna-utama);
+}
+
+.filter-transaksi button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ekspor adalah aksi utama baris filter, jadi diberi aksen penuh. */
+#ekspor-csv:not(:disabled) {
+  border-color: var(--warna-utama);
+  background-color: var(--warna-utama);
+  color: #ffffff;
+}
+
+.filter-transaksi select:focus-visible,
+.filter-transaksi input:focus-visible,
+.filter-transaksi button:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+  border-color: var(--warna-utama);
+}
+
+/* Status hasil filter selalu satu baris penuh di bawah kontrol,
+   dengan tinggi minimum supaya daftar di bawahnya tidak melompat
+   saat teks status muncul atau hilang. */
+#status-filter {
+  flex: 1 1 100%;
+  min-height: 1.25rem;
+  margin-bottom: 0;
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.ringkasan-bulanan__gulir {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 48rem) {
+  .filter-transaksi select,
+  .filter-transaksi input {
+    flex-basis: 9rem;
+  }
+
+  .ringkasan-bulanan th,
+  .ringkasan-bulanan td {
+    padding: var(--jarak-sm) var(--jarak-md);
+  }
+
+  .ringkasan-bulanan caption {
+    padding-inline: var(--jarak-md);
+  }
+}
+
+@media (max-width: 30rem) {
+  /* Judul dan tagline tidak tertutup tombol tema di sudut kanan. */
+  header h1,
+  header p {
+    padding-right: calc(var(--target-sentuh) + var(--jarak-sm));
+  }
+
+  /* Label di baris sendiri, kontrol dan tombol selebar kartu. */
+  .filter-transaksi label {
+    flex: 1 1 100%;
+  }
+
+  .filter-transaksi select,
+  .filter-transaksi input,
+  .filter-transaksi button {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .ringkasan-bulanan {
+    font-size: 0.875rem;
+  }
+
+  .ringkasan-bulanan th,
+  .ringkasan-bulanan td {
+    padding: var(--jarak-sm);
+  }
+
+  /* Nominal sangat besar boleh membungkus, bukan mendorong
+     baris transaksi keluar kartu. */
+  .transaksi-item__jumlah {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
