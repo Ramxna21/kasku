@@ -5,6 +5,7 @@
  * Day 35 (21 Desember 2026) — ringkasan per bulan
  * Day 36 (22 Desember 2026) — tombol ekspor CSV
  * Day 37 (23 Desember 2026) — pencarian catatan/deskripsi
+ * Day 39 (25 Desember 2026) — statistik total per kategori
  *
  * Logika filter per kategori sudah ada sejak Day 12
  * (assets/js/filter.js) dan filter yang sama juga diterima
@@ -72,6 +73,7 @@ import {
   pencarianAktif,
 } from './pencarian.js';
 import { renderRingkasanBulanan } from './ringkasan-bulanan.js';
+import { renderStatistikKategori } from './statistik-kategori.js';
 import { renderDaftarTransaksi, urutkanTransaksi } from './transaksi.js';
 
 const selectKategori = document.getElementById('filter-kategori');
@@ -88,6 +90,9 @@ const statusFilter = document.getElementById('status-filter');
 const wadahRingkasanBulanan = document.getElementById(
   'wadah-ringkasan-bulanan',
 );
+const wadahStatistikKategori = document.getElementById(
+  'wadah-statistik-kategori',
+);
 
 if (selectKategori && wadahDaftar) {
   const daftar = getTransaksiContoh();
@@ -96,6 +101,12 @@ if (selectKategori && wadahDaftar) {
   // tidak mengikuti filter kategori/rentang tanggal di bawah.
   if (wadahRingkasanBulanan) {
     wadahRingkasanBulanan.innerHTML = renderRingkasanBulanan(daftar);
+  }
+
+  // Statistik per kategori (Day 39) juga menghitung seluruh
+  // daftar, sama seperti ringkasan per bulan di atas.
+  if (wadahStatistikKategori) {
+    wadahStatistikKategori.innerHTML = renderStatistikKategori(daftar);
   }
 
   selectKategori.innerHTML = renderOpsiFilterKategori(daftar);

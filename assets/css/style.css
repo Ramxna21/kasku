@@ -1513,3 +1513,105 @@ main > section {
     overflow-wrap: anywhere;
   }
 }
+
+/* Statistik total per kategori (Day 39, 25 Desember 2026)           */
+/* Tabel pemasukan/pengeluaran per kategori dari                     */
+/* statistik-kategori.js; mengikuti pola tabel ringkasan bulanan     */
+/* (Day 35): digeser mendatar di dalam wadah gulir pada layar        */
+/* kecil, bukan dipaksa muat.                                        */
+.statistik-kategori__kelompok + .statistik-kategori__kelompok {
+  margin-top: var(--jarak-lg);
+}
+
+.statistik-kategori__judul {
+  margin: 0 0 var(--jarak-sm);
+  font-size: 1rem;
+}
+
+.statistik-kategori__judul--pemasukan {
+  color: var(--warna-pemasukan);
+}
+
+.statistik-kategori__judul--pengeluaran {
+  color: var(--warna-pengeluaran);
+}
+
+.statistik-kategori__gulir {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.statistik-kategori {
+  width: 100%;
+  min-width: var(--lebar-min-tabel);
+  border-collapse: collapse;
+  background-color: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-tabel);
+  box-shadow: var(--bayangan-kartu);
+  font-variant-numeric: tabular-nums;
+}
+
+.statistik-kategori caption {
+  padding: var(--jarak-sm) var(--padding-baris-x);
+  color: var(--warna-teks-redup);
+  text-align: left;
+}
+
+.statistik-kategori th,
+.statistik-kategori td {
+  padding: var(--padding-baris-y) var(--padding-baris-x);
+  border-top: 1px solid var(--warna-garis);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.statistik-kategori th:first-child {
+  text-align: left;
+}
+
+.statistik-kategori thead th {
+  border-top: none;
+  color: var(--warna-teks-redup);
+  font-weight: 600;
+}
+
+.statistik-kategori tbody tr:nth-child(even) {
+  background-color: var(--warna-baris-alt);
+}
+
+.statistik-kategori__total--pemasukan {
+  color: var(--warna-pemasukan);
+}
+
+.statistik-kategori__total--pengeluaran {
+  color: var(--warna-pengeluaran);
+}
+
+.statistik-kategori--kosong {
+  padding: var(--jarak-md);
+  color: var(--warna-teks-redup);
+}
+
+@media (max-width: 48rem) {
+  .statistik-kategori th,
+  .statistik-kategori td {
+    padding: var(--jarak-sm) var(--jarak-md);
+  }
+
+  .statistik-kategori caption {
+    padding-inline: var(--jarak-md);
+  }
+}
+
+@media (max-width: 30rem) {
+  .statistik-kategori {
+    font-size: 0.875rem;
+  }
+
+  .statistik-kategori th,
+  .statistik-kategori td {
+    padding: var(--jarak-sm);
+  }
+}
