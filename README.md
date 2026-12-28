@@ -50,15 +50,20 @@ kasku/
 │   ├── css/
 │   │   └── style.css           # layout, kartu ringkasan, tabel, responsive, dark mode
 │   └── js/
-│       ├── format.js           # format Rupiah & tanggal Indonesia
-│       ├── data.js             # data contoh (seed) untuk pengembangan
-│       ├── transaksi.js        # tambah / tampil / edit / hapus transaksi
-│       ├── filter.js           # filter per kategori & per bulan/tahun
-│       ├── saldo.js            # total pemasukan, pengeluaran, saldo
-│       ├── form.js             # form tambah transaksi + validasi UI
-│       ├── chart.js            # grafik pengeluaran per kategori
-│       ├── export.js           # export transaksi ke CSV
-│       └── tema.js             # toggle dark mode
+│       ├── app.js                  # pemasangan UI halaman utama (filter, pencarian, ekspor)
+│       ├── format.js               # format Rupiah & tanggal Indonesia
+│       ├── data.js                 # data contoh (seed) untuk pengembangan
+│       ├── transaksi.js            # tambah / tampil / edit / hapus transaksi
+│       ├── filter.js               # filter per kategori & per bulan/tahun
+│       ├── filter-tanggal.js       # filter rentang tanggal
+│       ├── pencarian.js            # pencarian catatan/deskripsi
+│       ├── saldo.js                # total pemasukan, pengeluaran, saldo
+│       ├── ringkasan-bulanan.js    # ringkasan pemasukan vs pengeluaran per bulan
+│       ├── statistik-kategori.js   # statistik total per kategori
+│       ├── form.js                 # form tambah transaksi + validasi UI
+│       ├── chart.js                # grafik pengeluaran per kategori
+│       ├── export.js               # export transaksi ke CSV
+│       └── tema.js                 # toggle dark mode
 ├── backend/
 │   ├── config/
 │   │   └── database.php        # koneksi database (PDO, dari environment variable)
@@ -70,6 +75,9 @@ kasku/
 │       └── Transaksi.php       # model transaksi + validasi
 ├── database/
 │   └── schema.sql              # skema tabel transaksi & kategori
+├── tests/                      # unit test node:test, tanpa dependensi
+│   ├── saldo.test.mjs          # perhitungan saldo & ringkasan
+│   └── validasi-format.test.mjs # validasi transaksi & formatter mata uang
 └── docs/
     ├── day-02-struktur-data.md # rancangan struktur data
     ├── api.md                  # dokumentasi endpoint API

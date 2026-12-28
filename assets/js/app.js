@@ -6,6 +6,8 @@
  * Day 36 (22 Desember 2026) — tombol ekspor CSV
  * Day 37 (23 Desember 2026) — pencarian catatan/deskripsi
  * Day 39 (25 Desember 2026) — statistik total per kategori
+ * Day 42 (28 Desember 2026) — rapikan struktur & kode mati:
+ *   kartu ringkasan dipasang dari modelKartuSaldo()
  *
  * Logika filter per kategori sudah ada sejak Day 12
  * (assets/js/filter.js) dan filter yang sama juga diterima
@@ -73,6 +75,7 @@ import {
   pencarianAktif,
 } from './pencarian.js';
 import { renderRingkasanBulanan } from './ringkasan-bulanan.js';
+import { modelKartuSaldo } from './saldo.js';
 import { renderStatistikKategori } from './statistik-kategori.js';
 import { renderDaftarTransaksi, urutkanTransaksi } from './transaksi.js';
 
@@ -93,9 +96,28 @@ const wadahRingkasanBulanan = document.getElementById(
 const wadahStatistikKategori = document.getElementById(
   'wadah-statistik-kategori',
 );
+const elTotalPemasukan = document.getElementById('total-pemasukan');
+const elTotalPengeluaran = document.getElementById('total-pengeluaran');
+const elSaldo = document.getElementById('saldo');
 
 if (selectKategori && wadahDaftar) {
   const daftar = getTransaksiContoh();
+
+  // Kartu ringkasan (Day 42): sebelumnya tiga nominal ini
+  // placeholder "Rp0" yang tidak pernah diisi. Isinya dari
+  // modelKartuSaldo() (saldo.js) atas seluruh daftar, sama
+  // seperti ringkasan per bulan dan statistik di bawah —
+  // tidak mengikuti filter daftar transaksi.
+  const kartu = modelKartuSaldo(daftar);
+  if (elTotalPemasukan) {
+    elTotalPemasukan.textContent = kartu.pemasukan.teks;
+  }
+  if (elTotalPengeluaran) {
+    elTotalPengeluaran.textContent = kartu.pengeluaran.teks;
+  }
+  if (elSaldo) {
+    elSaldo.textContent = kartu.saldo.teks;
+  }
 
   // Ringkasan per bulan (Day 35) menghitung seluruh daftar,
   // tidak mengikuti filter kategori/rentang tanggal di bawah.
