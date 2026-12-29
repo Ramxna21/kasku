@@ -4,6 +4,14 @@
 > mengikuti controller yang sudah dibuat di Day 23–25:
 > `backend/controllers/TransaksiController.php` dan
 > `backend/controllers/LaporanController.php`.
+>
+> Day 43 (29 Desember 2026) — diverifikasi ulang terhadap kedua
+> controller dan model `Transaksi` saat ini: ditambah perilaku
+> filter yang sebelumnya belum tertulis (filter kosong, rentang
+> satu sisi, prioritas `dari`/`sampai`), aturan field body
+> (field asing diabaikan, batas jumlah, tanggal masa depan),
+> contoh pesan error nyata, dan peta fitur UI Day 33–39 yang
+> bukan endpoint API. Tidak ada endpoint baru sejak Day 26.
 
 API KasKu adalah jembatan antara tampilan (HTML/CSS/JS di
 `index.html` dan `assets/`) dan database MySQL lewat model
@@ -137,6 +145,33 @@ dikembalikan:
 Filter yang tidak valid (mis. `bulan=13`, atau `dari` setelah
 `sampai`) ditolak `422` dengan pesan penjelasan di `error`.
 
+Perilaku filter persisnya (dari `parseFilter()` dan
+`parsePeriode()` di `TransaksiController`):
+
+- Nilai kosong dianggap tidak ada filter: `?tipe=&kategori_id=`
+  sama dengan tanpa filter sama sekali.
+- `dari` dan `sampai` boleh diberikan satu sisi saja — mis.
+  hanya `dari=2026-12-01` berarti "sejak tanggal itu", hanya
+  `sampai=2026-12-31` berarti "sampai tanggal itu". Keduanya
+  inklusif.
+- Bila `dari`/`sampai` diberikan bersama `tahun`/`bulan`,
+  `dari`/`sampai` yang dipakai karena lebih spesifik;
+  `tahun`/`bulan` diabaikan.
+- `tahun` dan `bulan` harus diberikan bersamaan (salah satu
+  saja → `422`), berupa angka, dengan `bulan` 1–12 dan `tahun`
+  2000–2100. Untuk bulan berjalan, batas `sampai` hasil
+  terjemahannya dibatasi hari ini.
+- `kategori_id` harus angka positif (`kategori_id=abc` atau
+  `kategori_id=0` → `422`); kategori yang tidak ada di database
+  bukan error, hasilnya daftar kosong.
+- `tipe` di luar `pemasukan`/`pengeluaran` → `422`.
+
+Contoh respons error filter:
+
+```json
+{ "error": "Tanggal 'dari' (2026-12-31) tidak boleh melewati 'sampai' (2026-12-01)." }
+```
+
 ### `POST /api/transaksi` — tambah transaksi
 
 Body JSON:
@@ -156,24 +191,38 @@ curl -X POST "http://localhost:8000/api/transaksi" \
 
 | Field body | Wajib | Keterangan |
 | --- | --- | --- |
-| `kategori_id` | ya | Kategori harus dipilih dan ada |
+| `kategori_id` | ya | Kategori harus dipilih dan ada; string angka dari form (`"6"`) dinormalisasi menjadi integer |
 | `tipe` | ya | `pemasukan` atau `pengeluaran`, sejalan dengan tipe kategorinya |
-| `jumlah` | ya | Angka lebih dari 0, maks. 2 angka di belakang koma (mis. `0.001` ditolak `422`) |
+| `jumlah` | ya | Angka lebih dari 0, maks. Rp999.999.999.999,99, maks. 2 angka di belakang koma (mis. `0.001` ditolak `422`) |
 | `deskripsi` | ya | Maks. 255 karakter |
-| `tanggal` | tidak | Boleh dikosongkan, berarti hari ini |
+| `tanggal` | tidak | Boleh dikosongkan, berarti hari ini; tanggal di masa depan ditolak `422` |
 | `catatan` | tidak | Teks bebas opsional, maks. 1.000 karakter; spasi saja dianggap kosong (`null`) |
 
+Hanya enam field di atas yang dibaca controller
+(`fieldTransaksi()`); field asing di body diabaikan dan tidak
+ikut tersimpan, jadi mengirim `"id"` atau `"created_at"` sendiri
+tidak berpengaruh.
+
 Respons `201`: `{ "data": <transaksi yang baru dibuat> }`
-(termasuk `id` dan kategori tersemat). Data tidak valid → `422`,
-body bukan JSON valid → `400`.
+(termasuk `id` dan kategori tersemat). Data tidak valid → `422`
+dengan pesan model apa adanya, mis.
+`{ "error": "Jumlah harus lebih dari 0." }` atau
+`{ "error": "Tanggal tidak boleh di masa depan: '2027-01-01'." }`.
+Body kosong, bukan JSON valid, atau JSON bukan objek (mis.
+array) → `400`.
 
 ### `PUT` / `PATCH /api/transaksi/{id}` — ubah transaksi
 
 Body JSON **parsial**: hanya field yang dikirim yang berubah,
-sisanya dipertahankan. Field yang dikenal sama dengan `POST`;
-mengirim `"catatan": null` mengosongkan catatan. Body tanpa satu
-pun field yang dikenal ditolak `422`, supaya permintaan kosong
-tidak terlihat berhasil.
+sisanya dipertahankan, lalu seluruh transaksi divalidasi ulang —
+termasuk kecocokan `tipe` dengan kategori barunya bila
+`kategori_id`/`tipe` ikut berubah. Field yang dikenal sama
+dengan `POST` (field asing diabaikan); mengirim
+`"catatan": null` mengosongkan catatan. Body tanpa satu pun
+field yang dikenal ditolak `422` ("Tidak ada field transaksi
+yang diubah; …"), supaya permintaan kosong tidak terlihat
+berhasil. `id` nol atau negatif diperlakukan sama dengan `id`
+yang tidak ada: `404`.
 
 ```bash
 curl -X PATCH "http://localhost:8000/api/transaksi/12" \
@@ -289,6 +338,27 @@ Filter tidak valid ditolak `422`: bulan di luar 1–12, tahun di
 luar 2000–2100, hanya salah satu dari `tahun`/`bulan` yang
 diberikan, atau bulan yang diminta belum dimulai.
 
+## Fitur UI yang bukan endpoint
+
+Sejak dokumen ini pertama ditulis, halaman utama bertambah
+beberapa fitur (Day 33–39). Sebagian punya padanan endpoint di
+atas, sebagian murni sisi klien dan **tidak** menambah endpoint
+baru:
+
+| Fitur UI | Modul | Padanan API |
+| --- | --- | --- |
+| Filter per kategori (Day 33) | `assets/js/filter.js` | `GET /api/transaksi?kategori_id=…` |
+| Filter rentang tanggal (Day 34) | `assets/js/filter-tanggal.js` | `GET /api/transaksi?dari=…&sampai=…` |
+| Ringkasan pemasukan vs pengeluaran per bulan (Day 35) | `assets/js/ringkasan-bulanan.js` | Sebagian: `GET /api/laporan/bulanan` untuk satu bulan; tabel banyak bulan di UI dihitung dari daftar transaksi |
+| Ekspor CSV hasil filter (Day 36) | `assets/js/export.js` | Tidak ada; CSV dibuat di browser dari data yang sudah dimuat |
+| Pencarian catatan/deskripsi (Day 37) | `assets/js/pencarian.js` | Tidak ada; pencarian kata kunci belum jadi parameter `GET /api/transaksi` |
+| Statistik total per kategori (Day 39) | `assets/js/statistik-kategori.js` | Sebagian: field `per_kategori` di `GET /api/laporan/bulanan` untuk satu bulan |
+
+Artinya, begitu router terpasang, UI bisa memindahkan filter
+kategori/tanggal dan ringkasan satu bulan ke API tanpa mengubah
+kontrak; pencarian kata kunci dan ekspor CSV tetap di klien
+sampai ada endpoint/parameter khusus untuk itu.
+
 ## Ringkasan endpoint
 
 | Method | Endpoint | Fungsi | Controller |
@@ -307,6 +377,7 @@ diberikan, atau bulan yang diminta belum dimulai.
   daftar kategori bawaan masih dari
   `backend/models/Kategori.php` dan kategori tersemat di tiap
   transaksi.
-- Paginasi daftar transaksi, autentikasi, dan export CSV
-  (export dikerjakan di sisi UI, `assets/js/export.js`,
-  Day 27).
+- Paginasi daftar transaksi, autentikasi, pencarian kata kunci
+  sebagai parameter query, dan export CSV (export dikerjakan di
+  sisi UI, `assets/js/export.js`, tombolnya terpasang Day 36;
+  pencarian di `assets/js/pencarian.js`, Day 37).
