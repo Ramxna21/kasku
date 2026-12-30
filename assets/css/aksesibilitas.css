@@ -1,0 +1,148 @@
+/**
+ * KasKu — Aksesibilitas Dasar Halaman Utama
+ * Day 44 (30 Desember 2026)
+ *
+ * Dimuat setelah assets/css/style.css. Sebagian fondasi
+ * aksesibilitas sudah ada dari hari-hari sebelumnya: label
+ * form yang terhubung ke kontrolnya (index.html, form.js
+ * Day 18), aria-live untuk hasil filter (Day 33–37),
+ * aria-pressed pada toggle tema (Day 21), caption dan
+ * scope pada tabel ringkasan/statistik (Day 35/39), serta
+ * fokus :focus-visible pada tombol dan kontrol filter/form.
+ *
+ * Hari ini celah yang tersisa ditutup:
+ * - tautan "Lewati ke konten utama" (skip link) di awal
+ *   <body> index.html, hanya terlihat saat menerima fokus
+ *   keyboard, menuju <main id="konten-utama">;
+ * - cincin fokus keyboard yang konsisten untuk semua elemen
+ *   interaktif (tautan, input radio/checkbox, elemen
+ *   bertabindex), bukan hanya tombol dan kontrol filter;
+ * - teks petunjuk kontrol (.petunjuk-kontrol) yang dirujuk
+ *   aria-describedby pada input rentang tanggal dan
+ *   pencarian;
+ * - target sentuh tombol Hapus transaksi disamakan dengan
+ *   target sentuh lain (2.75rem) juga di layar lebar;
+ * - gerakan minimal (prefers-reduced-motion) mematikan
+ *   semua transisi/animasi dan gulir halus, bukan hanya
+ *   transisi tema;
+ * - mode kontras paksa (forced-colors, mis. Windows High
+ *   Contrast): cincin fokus dan batas kartu memakai warna
+ *   sistem supaya tetap terlihat.
+ *
+ * Halaman utama saat ini tidak memuat <img>, jadi belum ada
+ * alt text yang perlu diisi; ikon kategori dan toggle tema
+ * sudah aria-hidden karena maknanya tertulis sebagai teks.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Skip link                                                           */
+/*                                                                     */
+/* Tersembunyi secara visual sampai menerima fokus (Tab pertama),     */
+/* lalu muncul di sudut kiri atas di atas header.                     */
+/* ------------------------------------------------------------------ */
+
+.lewati-ke-konten {
+  position: absolute;
+  top: var(--jarak-sm);
+  left: var(--jarak-sm);
+  z-index: 10;
+  padding: var(--jarak-sm) var(--jarak-md);
+  border: 2px solid var(--warna-utama);
+  border-radius: 8px;
+  background-color: var(--warna-permukaan);
+  color: var(--warna-utama);
+  font-weight: 700;
+  text-decoration: none;
+  /* Sembunyikan tanpa display:none supaya tetap bisa difokuskan. */
+  transform: translateY(calc(-100% - var(--jarak-md)));
+}
+
+.lewati-ke-konten:focus-visible {
+  transform: none;
+}
+
+/* Target skip link tidak perlu cincin fokus besar satu halaman. */
+#konten-utama:focus {
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Fokus keyboard                                                      */
+/*                                                                     */
+/* Satu cincin fokus yang sama untuk semua elemen interaktif.         */
+/* :focus-visible membuat cincin hanya muncul untuk navigasi           */
+/* keyboard, bukan klik/tap.                                           */
+/* ------------------------------------------------------------------ */
+
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+}
+
+/* Teks petunjuk di bawah kontrol filter/pencarian. */
+.petunjuk-kontrol {
+  flex: 1 1 100%;
+  margin-bottom: 0;
+  color: var(--warna-teks-redup);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Tombol Hapus: target sentuh sama seperti kontrol lain. */
+.transaksi-item__hapus {
+  min-height: var(--target-sentuh);
+  padding-inline: var(--jarak-md);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gerakan minimal                                                     */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Mode kontras paksa (forced-colors)                                  */
+/*                                                                     */
+/* Warna latar/bayangan diganti palet sistem oleh browser; yang        */
+/* perlu dijaga adalah cincin fokus dan batas permukaan supaya         */
+/* struktur kartu dan posisi fokus tetap terbaca.                      */
+/* ------------------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  main > section,
+  #ringkasan article,
+  .daftar-transaksi,
+  .ringkasan-bulanan,
+  .statistik-kategori {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .lewati-ke-konten {
+    border-color: Highlight;
+    color: LinkText;
+  }
+}

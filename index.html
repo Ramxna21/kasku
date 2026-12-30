@@ -3,10 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="KasKu — aplikasi catatan keuangan pribadi: catat pemasukan dan pengeluaran harian, lihat ringkasan saldo, statistik per kategori, dan ekspor transaksi ke CSV."
+  />
   <title>KasKu — Catatan Keuangan Pribadi</title>
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/aksesibilitas.css" />
 </head>
 <body>
+  <a class="lewati-ke-konten" href="#konten-utama">Lewati ke konten utama</a>
+
   <header>
     <h1>KasKu</h1>
     <p>Catat pemasukan &amp; pengeluaran harianmu, tanpa ribet.</p>
@@ -15,9 +22,9 @@
     </button>
   </header>
 
-  <main>
-    <section id="ringkasan">
-      <h2>Ringkasan</h2>
+  <main id="konten-utama" tabindex="-1">
+    <section id="ringkasan" aria-labelledby="judul-ringkasan">
+      <h2 id="judul-ringkasan">Ringkasan</h2>
       <div>
         <article>
           <h3>Total Pemasukan</h3>
@@ -34,34 +41,40 @@
       </div>
     </section>
 
-    <section id="ringkasan-bulanan">
-      <h2>Pemasukan vs Pengeluaran per Bulan</h2>
+    <section id="ringkasan-bulanan" aria-labelledby="judul-ringkasan-bulanan">
+      <h2 id="judul-ringkasan-bulanan">Pemasukan vs Pengeluaran per Bulan</h2>
       <div id="wadah-ringkasan-bulanan">
         <p>Memuat ringkasan bulanan…</p>
       </div>
     </section>
 
-    <section id="statistik-kategori">
-      <h2>Statistik per Kategori</h2>
+    <section id="statistik-kategori" aria-labelledby="judul-statistik-kategori">
+      <h2 id="judul-statistik-kategori">Statistik per Kategori</h2>
       <div id="wadah-statistik-kategori">
         <p>Memuat statistik per kategori…</p>
       </div>
     </section>
 
-    <section id="daftar-transaksi">
-      <h2>Transaksi Terakhir</h2>
-      <div class="filter-transaksi">
+    <section id="daftar-transaksi" aria-labelledby="judul-daftar-transaksi">
+      <h2 id="judul-daftar-transaksi">Transaksi Terakhir</h2>
+      <div class="filter-transaksi" role="group" aria-label="Filter dan pencarian transaksi">
         <label for="filter-kategori">Filter kategori</label>
         <select id="filter-kategori" name="kategori_id"></select>
         <label for="filter-tanggal-mulai">Dari tanggal</label>
-        <input id="filter-tanggal-mulai" name="tanggal_mulai" type="date" />
+        <input id="filter-tanggal-mulai" name="tanggal_mulai" type="date" aria-describedby="petunjuk-rentang-tanggal" />
         <label for="filter-tanggal-selesai">Sampai tanggal</label>
-        <input id="filter-tanggal-selesai" name="tanggal_selesai" type="date" />
+        <input id="filter-tanggal-selesai" name="tanggal_selesai" type="date" aria-describedby="petunjuk-rentang-tanggal" />
         <button id="reset-rentang-tanggal" type="button">Reset rentang tanggal</button>
         <label for="pencarian-transaksi">Cari catatan/deskripsi</label>
-        <input id="pencarian-transaksi" name="kata_kunci" type="search" placeholder="mis. es teh" autocomplete="off" />
+        <input id="pencarian-transaksi" name="kata_kunci" type="search" placeholder="mis. es teh" autocomplete="off" aria-describedby="petunjuk-pencarian" />
         <button id="reset-pencarian" type="button">Reset pencarian</button>
-        <button id="ekspor-csv" type="button" disabled>Ekspor CSV</button>
+        <button id="ekspor-csv" type="button" disabled aria-describedby="status-filter">Ekspor CSV</button>
+        <p class="petunjuk-kontrol" id="petunjuk-rentang-tanggal">
+          Rentang tanggal boleh diisi salah satu saja; sisi yang kosong berarti tanpa batas.
+        </p>
+        <p class="petunjuk-kontrol" id="petunjuk-pencarian">
+          Pencarian mencocokkan deskripsi dan catatan transaksi, dan daftar menyaring selagi kamu mengetik.
+        </p>
         <p id="status-filter" role="status" aria-live="polite"></p>
       </div>
       <div id="wadah-daftar-transaksi">
