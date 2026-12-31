@@ -22,15 +22,23 @@ saat ini; rencana lanjutan ada di bagian
   (`assets/js/transaksi.js`, `assets/js/form.js`)
 - ✅ Dashboard saldo: total pemasukan, total pengeluaran, dan saldo akhir
   (`assets/js/saldo.js`)
-- ✅ Filter transaksi per kategori dan per bulan/tahun (`assets/js/filter.js`)
-- ✅ Ringkasan bulanan (`backend/controllers/LaporanController.php`) +
-  grafik batang pengeluaran per kategori (`assets/js/chart.js`)
+- ✅ Filter transaksi per kategori, per bulan/tahun, dan per rentang tanggal
+  (`assets/js/filter.js`, `assets/js/filter-tanggal.js`), plus pencarian
+  berdasarkan catatan/deskripsi (`assets/js/pencarian.js`)
+- ✅ Ringkasan pemasukan vs pengeluaran per bulan di halaman utama
+  (`assets/js/ringkasan-bulanan.js`), statistik total per kategori
+  (`assets/js/statistik-kategori.js`), dan grafik batang pengeluaran per
+  kategori (`assets/js/chart.js`)
 - ✅ Export data transaksi ke CSV (`assets/js/export.js`)
 - ✅ Format Rupiah & tanggal Indonesia (`assets/js/format.js`)
 - ✅ Tampilan responsive untuk layar HP + dark mode dengan toggle tema
   (`assets/css/style.css`, `assets/js/tema.js`)
 - ✅ Backend PHP dengan model, controller, dan koneksi PDO; kontrak API-nya
   terdokumentasi di [docs/api.md](docs/api.md)
+- ✅ Aksesibilitas dasar: skip link, label section, fokus keyboard konsisten,
+  dukungan gerakan minimal & kontras paksa (`assets/css/aksesibilitas.css`)
+- ✅ 64 unit test tanpa dependensi untuk perhitungan saldo/ringkasan serta
+  validasi/formatter mata uang (`tests/`, runner bawaan Node)
 
 ## Tech Stack
 
@@ -45,10 +53,12 @@ saat ini; rencana lanjutan ada di bagian
 kasku/
 ├── index.html                  # halaman utama / dashboard
 ├── README.md                   # dokumen ini
+├── CHANGELOG.md                # rangkuman capaian 45 hari (17 Nov–31 Des 2026)
 ├── ROADMAP-30-HARI.md          # roadmap pembangunan 30 hari
 ├── assets/
 │   ├── css/
-│   │   └── style.css           # layout, kartu ringkasan, tabel, responsive, dark mode
+│   │   ├── style.css           # layout, kartu ringkasan, tabel, responsive, dark mode
+│   │   └── aksesibilitas.css   # skip link, fokus keyboard, gerakan minimal, kontras paksa
 │   └── js/
 │       ├── app.js                  # pemasangan UI halaman utama (filter, pencarian, ekspor)
 │       ├── format.js               # format Rupiah & tanggal Indonesia
@@ -156,6 +166,8 @@ Environment variable yang dikenal: `DB_HOST`, `DB_PORT`, `DB_NAME`,
 - [docs/testing.md](docs/testing.md) — checklist pengujian manual + hasil uji
 - [docs/day-29-retrospektif.md](docs/day-29-retrospektif.md) — yang berhasil,
   kendala, dan pelajaran selama 30 hari
+- [CHANGELOG.md](CHANGELOG.md) — rangkuman capaian Day 1–45 dan hasil
+  verifikasi akhir tahun
 
 ## Roadmap Lanjutan (Day 31–45)
 
@@ -184,11 +196,30 @@ memperkuat dan melengkapinya, bukan membangun ulang dari nol.
 
 ## Status Pengembangan
 
-Day 30 (16 Desember 2026) menutup rangkaian awal KasKu: fondasi data,
-logika inti, tampilan, sampai backend dan dokumentasi API sudah dibangun
-satu langkah nyata per hari, tanpa commit kosong. Mulai Day 31
-(17 Desember 2026) project dilanjutkan dengan penyempurnaan kecil setiap
-hari sampai akhir Desember 2026 sesuai roadmap lanjutan di atas.
+**Rangkaian 45 hari selesai — 31 Desember 2026 (Day 45).** KasKu dibangun
+satu langkah nyata per hari sejak 17 November 2026: 30 hari pertama
+(17 November–16 Desember) membangun fondasi data, logika inti, tampilan,
+backend, dan dokumentasi API; 15 hari lanjutan (17–31 Desember)
+menyempurnakannya dengan validasi yang lebih ketat, filter & pencarian,
+statistik, unit test, aksesibilitas, dan dokumentasi. Rangkuman lengkapnya
+ada di [CHANGELOG.md](CHANGELOG.md).
+
+Verifikasi akhir (31 Desember 2026, dari clone bersih repo ini):
+
+- Seluruh 64 unit test lulus: `node --test "tests/*.test.mjs"`
+  (17 suite, 0 gagal, tanpa `npm install`).
+- Semua modul JavaScript di `assets/js/` lolos pemeriksaan sintaks
+  (`node --check`).
+- Halaman utama terlayani dengan benar dari server statis lokal
+  (`index.html`, HTTP 200) dan bisa dibuka langsung di browser memakai
+  data contoh, tanpa database.
+
+Satu keterbatasan yang masih terbuka, dicatat apa adanya: router/front
+controller PHP yang menerjemahkan permintaan HTTP menjadi panggilan
+controller belum dipasang (lihat catatan status di bagian Backend PHP).
+Itu langkah lanjutan yang paling masuk akal bila project ini diteruskan —
+kontrak endpoint-nya sudah resmi di [docs/api.md](docs/api.md), jadi
+router tinggal mengikuti kontrak tersebut.
 
 ## Pengembang
 
